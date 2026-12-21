@@ -8,29 +8,44 @@ import {
 const OUR_NAMESPACE = 'aero';
 const css = (m) => `matrix3d(${m.map((v) => +v.toFixed(6)).join(',')})`;
 
-function modelUrl(id) {
-  const [ns, path] = normaliseId(id).split(':');
-  if (ns !== OUR_NAMESPACE) return null;               // we only ship our own models
-  return `data/models/${ns}/${path}.json`;
-}
+// Where models and textures live. The public site only knows our own namespace; the local render harness
+// (never published) passes a resource-pack style layout to render other mods' models into images.
+const SITE_PATHS = {
+  model: (ns, path) => (ns === OUR_NAMESPACE ? `data/models/${ns}/${path}.json` : null),
+  texture: (ns, path) => (ns === OUR_NAMESPACE ? `img/textures/${ns}/${path}.png` : null),
+};
 
-function textureUrl(id) {
+function urlFor(kind, id, paths) {
   if (!id) return null;
   try {
     const [ns, path] = normaliseId(id).split(':');
-    return ns === OUR_NAMESPACE ? `img/textures/${ns}/${path}.png` : null;
+    return paths[kind](ns, path);
   } catch { return null; }
 }
 
-async function loadJson(id) {
-  const url = modelUrl(id);
+const jsonLoader = (paths) => async (id) => {
+  const url = urlFor('model', id, paths);
   if (!url) return null;
   const r = await fetch(url, { credentials: 'omit' });
   return r.ok ? r.json() : null;
+};
+
+/** Texture height / width: animated textures are vertical strips and the game shows frame 1. */
+const frames = new Map();
+function frameCount(url) {
+  if (!frames.has(url)) {
+    frames.set(url, new Promise((done) => {
+      const img = new Image();
+      img.onload = () => done(Math.max(1, Math.round(img.naturalHeight / img.naturalWidth)));
+      img.onerror = () => done(0);
+      img.src = url;
+    }));
+  }
+  return frames.get(url);
 }
 
 /** One face: a plane placed by matrix3d; the texture box inside carries uv, uv rotation and flips. */
-function buildFace(name, el, face, textures, U) {
+async function buildFace(name, el, face, textures, U, paths) {
   const f = faceFrame(name, el.from, el.to);
   if (f.w <= 0 || f.h <= 0) return null;
   const fw = f.w * U, fh = f.h * U;
@@ -51,11 +66,12 @@ function buildFace(name, el, face, textures, U) {
   tex.style.height = `${bh}px`;
   tex.style.left = `${(fw - bw) / 2}px`;
   tex.style.top = `${(fh - bh) / 2}px`;
-  const url = textureUrl(resolveTexture(face.texture, textures));
+  const url = urlFor('texture', resolveTexture(face.texture, textures), paths);
   const du = Math.abs(u2 - u1), dv = Math.abs(v2 - v1);
-  if (url && du > 0 && dv > 0) {
+  const count = url ? await frameCount(url) : 0;
+  if (count > 0 && du > 0 && dv > 0) {
     tex.style.backgroundImage = `url("${url}")`;
-    tex.style.backgroundSize = `${(16 * bw) / du}px ${(16 * bh) / dv}px`;
+    tex.style.backgroundSize = `${(16 * bw) / du}px ${((16 * bh) / dv) * count}px`;
     tex.style.backgroundPosition = `${(-Math.min(u1, u2) * bw) / du}px ${(-Math.min(v1, v2) * bh) / dv}px`;
   } else {
     tex.classList.add('mc-missing');                    // the game's magenta/black checkerboard
@@ -66,10 +82,7 @@ function buildFace(name, el, face, textures, U) {
   return plane;
 }
 
-export async function mountModel(stage) {
-  const model = await resolveModel(stage.dataset.model, loadJson);
-  const size = stage.clientWidth || 160;
-  const U = size / 16;
+async function buildRoot(model, U, paths) {
   const root = document.createElement('div');
   root.className = 'mc-root';
   for (const el of model.elements || []) {
@@ -79,12 +92,23 @@ export async function mountModel(stage) {
     group.style.transform = css(elementMatrix(el.rotation));
     for (const name of FACES) {
       if (!el.faces[name]) continue;
-      const plane = buildFace(name, el, el.faces[name], model.textures, U);
+      const plane = await buildFace(name, el, el.faces[name], model.textures, U, paths);
       if (plane) group.append(plane);
     }
     root.append(group);
   }
-  stage.replaceChildren(root);
+  return root;
+}
+
+/** data-model may list several ids separated by spaces (e.g. a body and a moving part); the first sets display. */
+export async function mountModel(stage, paths = SITE_PATHS) {
+  const ids = stage.dataset.model.trim().split(/\s+/).slice(0, 4);
+  const models = await Promise.all(ids.map((id) => resolveModel(id, jsonLoader(paths))));
+  const size = stage.clientWidth || 160;
+  const U = size / 16;
+  const roots = await Promise.all(models.map((m) => buildRoot(m, U, paths)));
+  stage.replaceChildren(...roots);
+  const model = models[0];
 
   const gui = displayMatrix(model.display.gui);
   const spinSpeed = Number(stage.dataset.spin) || 0;      // degrees per second about the model's own up axis
@@ -92,15 +116,17 @@ export async function mountModel(stage) {
   let spin = Number(stage.dataset.angle) || 0, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0, last = 0, visible = true;
 
   const draw = () => {
-    root.style.transform = css(chain(
+    const t = css(chain(
       scale(U, -U, U),                                   // game space (y up) -> screen space (y down)
       rotate('x', tiltX), rotate('y', tiltY),
       gui,
       rotate('y', spin),                                 // spin about the model's own centre
       translate(-8, -8, -8)));                           // the game renders models centred on the block
+    for (const r of roots) r.style.transform = t;
   };
   draw();
-  if (still) return;
+  if (still || stage.dataset.still === '1') { stage.dataset.ready = '1'; return; }
+  stage.dataset.ready = '1';
 
   stage.addEventListener('pointermove', (e) => {
     const r = stage.getBoundingClientRect();
@@ -123,8 +149,7 @@ export async function mountModel(stage) {
   requestAnimationFrame(tick);
 }
 
-export function mountAll(scope = document) {
-  for (const stage of scope.querySelectorAll('.mc-model[data-model]')) {
-    mountModel(stage).catch(() => stage.classList.add('mc-failed'));
-  }
+export function mountAll(scope = document, paths = SITE_PATHS) {
+  return Promise.all([...scope.querySelectorAll('.mc-model[data-model]')].map((stage) =>
+    mountModel(stage, paths).catch(() => stage.classList.add('mc-failed'))));
 }

@@ -33,3 +33,17 @@ export function parseSupporters(json) {
   }
   return out;
 }
+
+const MONEY_RE = /^\d{1,6}(\.\d{1,2})?$/;
+
+/** server-bill.json -> {month: 1-12, current, target, percent, currency} or null if anything looks off. */
+export function parseBill(json) {
+  if (!json || typeof json !== 'object') return null;
+  const m = /^(\d{4})-(\d{2})$/.exec(json.month);
+  if (!m || +m[2] < 1 || +m[2] > 12) return null;
+  if (!MONEY_RE.test(String(json.current)) || !MONEY_RE.test(String(json.target))) return null;
+  if (json.currency !== 'USD') return null;
+  const current = Number(json.current), target = Number(json.target);
+  if (!(target > 0)) return null;
+  return { month: +m[2], current, target, currency: 'USD', percent: Math.max(0, Math.min(100, Math.round((current / target) * 100))) };
+}

@@ -82,6 +82,30 @@ img { max-width: 100%; height: auto; display: block; }
 
 .bill img { width: 100%; max-width: 640px; background: var(--wood-dark); border-radius: 4px; padding: 8px; }
 
+/* the bill as a Create fluid tank filling with coffee */
+.bill-tank { max-width: 680px; }
+.tank-frame { position: relative; padding: 10px 26px; background: repeating-linear-gradient(90deg, #b8862c 0 14px, #a87724 14px 16px); border: 3px solid var(--wood-dark); border-radius: 6px; box-shadow: inset 0 2px 0 #e9c477, inset 0 -3px 0 #7a5418, 0 4px 0 var(--wood-dark); }
+.bolt { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f3d690, #8a6420 70%); box-shadow: 0 1px 0 var(--wood-dark); }
+.bolt.l { left: 7px; } .bolt.r { right: 7px; }
+.tank-glass { position: relative; height: 46px; overflow: hidden; border: 3px solid #4a3418; border-radius: 3px; background: linear-gradient(180deg, #2a1d14, #3a2a1e); }
+.fluid { position: absolute; inset: 0 auto 0 0; width: var(--level, 0%); transition: width 2.2s cubic-bezier(.2, .8, .2, 1); background: linear-gradient(180deg, #a0673e 0, #6f4e37 30%, #4b2e1e 100%); overflow: hidden; }
+.surface { position: absolute; inset: 0 -40px 0 auto; width: 40px; background: repeating-linear-gradient(180deg, rgba(232,216,196,.55) 0 4px, transparent 4px 8px); animation: slosh 1.6s steps(4) infinite; }
+@keyframes slosh { to { background-position: 0 8px; } }
+.bubble { position: absolute; bottom: -8px; width: 4px; height: 4px; background: rgba(240, 220, 190, .75); animation: rise 3s linear infinite; }
+.bubble.b0 { left: 8%;  animation-delay: 0s; }    .bubble.b1 { left: 19%; animation-delay: -1.2s; width: 6px; height: 6px; }
+.bubble.b2 { left: 31%; animation-delay: -2.1s; } .bubble.b3 { left: 44%; animation-delay: -.6s; }
+.bubble.b4 { left: 56%; animation-delay: -1.7s; width: 6px; height: 6px; } .bubble.b5 { left: 67%; animation-delay: -.3s; }
+.bubble.b6 { left: 78%; animation-delay: -2.6s; } .bubble.b7 { left: 88%; animation-delay: -1s; } .bubble.b8 { left: 95%; animation-delay: -2.3s; }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-58px); opacity: 0; } }
+.ticks .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 230, 170, .35); }
+.tick.t25 { left: 25%; } .tick.t50 { left: 50%; } .tick.t75 { left: 75%; }
+.shine { position: absolute; inset: 4px 0 auto 0; height: 8px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28) 40%, transparent 70%); background-size: 200% 100%; animation: shine 5s ease-in-out infinite; }
+@keyframes shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.tank-frame.full .fluid { box-shadow: inset 0 0 18px #ffd27a; }
+.tank-plate { margin: 12px 0 0; font-size: 1.05rem; }
+.tank-plate strong { font-family: var(--head); }
+@media (prefers-reduced-motion: reduce) { .fluid { transition: none; } .surface, .bubble, .shine { animation: none; } .bubble { display: none; } }
+
 /* buttons + inputs */
 button, .btn {
   font: 700 1rem var(--body); color: var(--ink); background: var(--brass);
@@ -151,17 +175,19 @@ footer nav { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
 .sky { position: fixed; inset: 0 0 auto 0; height: 520px; overflow: hidden; pointer-events: none; z-index: 0; }
 .wrap { position: relative; z-index: 1; }
 .sky img { position: absolute; image-rendering: pixelated; left: 0; }
-.cloud { opacity: .85; animation: drift linear infinite; }
-.cloud.c1 { top: 70px;  width: 170px; animation-duration: 140s; animation-delay: -30s; }
-.cloud.c2 { top: 190px; width: 120px; animation-duration: 200s; animation-delay: -120s; opacity: .6; }
-.cloud.c3 { top: 330px; width: 210px; animation-duration: 170s; animation-delay: -75s; opacity: .7; }
-.ship { top: 120px; width: 150px; animation: drift 95s linear infinite, bob 6s ease-in-out infinite; animation-delay: -40s, 0s; }
-@keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(calc(100vw + 40px)); } }
-@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 10px; } }
+/* clouds drift slowly and steadily, like the game's */
+.cloud { animation: drift linear infinite; }
+.cloud.c1 { top: 60px;  width: 432px; animation-duration: 260s; animation-delay: -60s; }
+.cloud.c2 { top: 200px; width: 216px; animation-duration: 340s; animation-delay: -250s; opacity: .8; }
+.cloud.c3 { top: 320px; width: 324px; animation-duration: 300s; animation-delay: -140s; opacity: .9; }
+@keyframes drift { from { transform: translateX(-460px); } to { transform: translateX(calc(100vw + 40px)); } }
 
-/* a small Create cog turning next to the name */
-.top .logo .cog { width: 22px; height: 22px; animation: spin 9s linear infinite; }
-@keyframes spin { to { rotate: 360deg; } }
+/* game particles follow the mouse (js/particles.js) */
+#particles { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; image-rendering: pixelated; }
+
+/* the real Create cog, turning next to the name (36-frame render strip) */
+.cog-spin { width: 30px; height: 30px; background: url("../img/models/create-cogwheel.webp") 0 0 / 1080px 30px no-repeat; animation: cogturn 1.8s steps(36) infinite; }
+@keyframes cogturn { to { background-position: -1080px 0; } }
 
 /* hero title as an in-game nametag */
 .nametag { display: inline-block; background: rgba(0, 0, 0, .45); padding: 2px 12px 4px; border-radius: 2px; text-shadow: 3px 3px 0 #3f3f3f; }
@@ -212,8 +238,7 @@ dialog.policy li { margin: 6px 0; }
 .policy-actions { text-align: right; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .ship, .top .logo .cog { animation: none; }
-  .ship { left: 60%; }
+  .cloud, .cog-spin, .spin { animation: none; }
   .track { animation: none; flex-wrap: wrap; width: auto; }
   .track ul[aria-hidden="true"] { display: none; }
   .card, .card:hover { transition: none; transform: none; }
@@ -230,6 +255,12 @@ dialog.policy li { margin: 6px 0; }
 /* the workshop shelf */
 .bench-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 18px; }
 .bench figure { margin: 0; text-align: center; }
-.bench .mc-model { border-bottom: 10px solid var(--wood); border-radius: 0 0 3px 3px; box-shadow: 0 4px 0 var(--wood-dark); }
+.spin { width: 240px; height: 240px; max-width: 100%; margin: 0 auto; background: 0 0 / 8640px 240px no-repeat; animation: turn var(--t, 5s) steps(36) infinite; border-bottom: 10px solid var(--wood); border-radius: 0 0 3px 3px; box-shadow: 0 4px 0 var(--wood-dark); }
+.spin-cog { background-image: url("../img/models/create-cogwheel.webp"); --t: 2.6s; }
+.spin-wrench { background-image: url("../img/models/create-wrench.webp"); --t: 6s; }
+.spin-fcc { background-image: url("../img/models/fcc-flight-computer.webp"); --t: 9s; }
+@keyframes turn { to { background-position: -8640px 0; } }
+.bench figure:hover .spin { animation-duration: calc(var(--t) / 3); }
+.credit { margin: 16px 0 0; text-align: center; }
 .bench figcaption { margin-top: 12px; }
 .bench figcaption strong { display: block; font: 700 1.15rem var(--head); }

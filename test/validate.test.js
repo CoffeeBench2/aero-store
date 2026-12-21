@@ -27,3 +27,14 @@ test('supporters.json: names + png data faces only', () => {
   assert.deepEqual(parseSupporters({ v: 2, supporters: [{ name: 'abc', face }] }), []);
   assert.deepEqual(parseSupporters(null), []);
 });
+
+import { parseBill } from '../js/validate.js';
+test('server-bill.json is checked before drawing', () => {
+  assert.deepEqual(parseBill({ month: '2026-12', current: '77.23', target: '100.00', currency: 'USD', percent: 77 }),
+    { month: 12, current: 77.23, target: 100, currency: 'USD', percent: 77 });
+  assert.equal(parseBill({ month: '2026-12', current: '150', target: '100', currency: 'USD' }).percent, 100);
+  for (const bad of [null, {}, { month: '2026-13', current: '1', target: '2', currency: 'USD' },
+    { month: '2026-12', current: '<b>', target: '2', currency: 'USD' }, { month: '2026-12', current: '1', target: '0', currency: 'USD' },
+    { month: '2026-12', current: '1', target: '2', currency: 'EUR' }])
+    assert.equal(parseBill(bad), null, JSON.stringify(bad));
+});

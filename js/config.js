@@ -4,6 +4,7 @@ export const TOKEN = '153qs-7c542c5b89cf2c829226572babf0a6ff219bf2f9';
 export const SITE_URL = 'https://coffeebench2.github.io/aero-store/';
 export const BILL_SVG = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.svg';
 export const SUPPORTERS_URL = 'https://gist.githubusercontent.com/CoffeeBench2/<SUPPORTERS_GIST_ID>/raw/supporters.json';
+export const BILL_JSON = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.json';
 export const MANAGE_SUBS_URL = 'https://checkout.tebex.io/payment-history';
 export const PACKAGES = Object.freeze({
   7769907: { kind: 'rank', rank: 'DECKHAND' }, 7769910: { kind: 'rank', rank: 'NAVIGATOR' },
