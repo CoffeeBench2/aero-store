@@ -1,0 +1,10 @@
+{
+  "ranks": {
+    "DECKHAND":  ["Rank badge ⚓", "8 name colours", "Cloud Walker trail"],
+    "NAVIGATOR": ["Everything in Deckhand", "Every name colour, bold", "All rank trails"],
+    "CAPTAIN":   ["Everything in Navigator", "Two-colour gradient names", "Join and leave messages", "Airship contrails", "Ornithopter wings"],
+    "ADMIRAL":   ["Everything in Captain", "Three-colour gradients", "Custom chat title", "Aurora Ribbon contrail (Admiral only)", "Prism wings (Admiral only)"],
+    "EMPEROR":   ["Everything in Admiral", "Never moved for being AFK", "Imperial aura + trail (Emperor only)", "Lightning arrival when you join", "Join when the server is full"]
+  },
+  "beansBuy": []
+}
