@@ -218,3 +218,18 @@ dialog.policy li { margin: 6px 0; }
   .track ul[aria-hidden="true"] { display: none; }
   .card, .card:hover { transition: none; transform: none; }
 }
+
+/* ---------- Minecraft model viewer (js/model3d.js) ---------- */
+.mc-model { position: relative; width: 190px; height: 190px; margin: 0 auto; touch-action: pan-y; }
+.mc-root { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.mc-element { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+.mc-face { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; overflow: hidden; }
+.mc-tex { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; transform-origin: center; }
+.mc-missing { background: conic-gradient(#f800f8 25%, #000 0 50%, #f800f8 0 75%, #000 0) 0 0 / 50% 50%; }
+
+/* the workshop shelf */
+.bench-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 18px; }
+.bench figure { margin: 0; text-align: center; }
+.bench .mc-model { border-bottom: 10px solid var(--wood); border-radius: 0 0 3px 3px; box-shadow: 0 4px 0 var(--wood-dark); }
+.bench figcaption { margin-top: 12px; }
+.bench figcaption strong { display: block; font: 700 1.15rem var(--head); }

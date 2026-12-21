@@ -2,6 +2,7 @@
 import { el } from './dom.js';
 import { SUPPORTERS_URL } from './config.js';
 import { parseSupporters } from './validate.js';
+import { mountAll } from './model3d.js';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '2';
@@ -58,3 +59,4 @@ async function setupSupporters() {
 
 setupPolicy();
 setupSupporters();
+mountAll();
