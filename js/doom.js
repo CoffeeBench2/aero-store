@@ -3,6 +3,7 @@
 import { loadPackages } from './tebex.js';
 import { isValidName } from './validate.js';
 import { money, goToCheckout } from './shared.js';
+import { startDoomPreview } from './doom-preview.js';
 
 export function previews() {
   const p = new URLSearchParams(location.search).get('preview') || '';
@@ -34,6 +35,8 @@ export async function showDoom() {
   if (!page) return;
   page.hidden = false;
   document.getElementById('doom-off')?.remove();
+  const pv = page.querySelector('.doom-preview');
+  if (pv) startDoomPreview(pv).catch(() => pv.remove());
 
   const go = document.getElementById('doom-go'), err = document.getElementById('doom-error'), name = document.getElementById('doom-name');
   if (previewing) {

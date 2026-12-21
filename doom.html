@@ -31,8 +31,17 @@
 </header>
 <main>
 <section id="doom" class="panel doom" hidden aria-labelledby="doom-h">
-  <h1 id="doom-h"><span class="doom-title">&#9760; DOOM</span></h1>
+  <h1 id="doom-h"><span class="doom-title">DOOM</span></h1>
   <p class="lead">A limited pack. One payment of <strong id="doom-price"></strong>, and it's yours for good. Only on sale until 31 January.</p>
+  <div class="doom-preview" aria-label="Live preview of DOOM: a player with the DOOM title, a green name and the green aura">
+    <div class="plate" aria-hidden="true"><div class="plate-title"></div><div class="plate-name"></div></div>
+    <div class="doom-view">
+      <canvas class="doom-fx back" aria-hidden="true"></canvas>
+      <div class="mc-model doom-stage" data-model="aero:entity/player_wide"></div>
+      <canvas class="doom-fx front" aria-hidden="true"></canvas>
+    </div>
+    <p class="note">Drag to turn. Type your name below to see it on the plate.</p>
+  </div>
   <ul class="doom-list">
     <li><strong>DOOM title</strong> above your name, in animated green.</li>
     <li><strong>Your name in the same green.</strong></li>

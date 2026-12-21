@@ -291,3 +291,14 @@ dialog.policy li { margin: 6px 0; }
 .doom .note { color: #a9c79a; }
 @media (max-width: 900px) { .doors:has(.door-doom:not([hidden])) { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .doom-skull { width: 84px; height: 84px; font-size: 52px; } }
+
+/* live DOOM preview (js/doom-preview.js) */
+.doom-preview { display: grid; justify-items: center; margin: 8px 0 18px; padding: 14px 0 6px; border-radius: 6px; background: radial-gradient(ellipse at 50% 85%, rgba(90, 255, 60, .16), transparent 60%), #0a0d08; }
+.plate { display: grid; justify-items: center; gap: 2px; padding: 3px 8px 4px; background: rgba(0, 0, 0, .45); font: 700 1.15rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; text-shadow: 2px 2px 0 #1a3a10; }
+.plate-title { font-size: 1.25rem; }
+.doom-view { position: relative; width: 320px; height: 320px; max-width: 100%; touch-action: pan-y; cursor: grab; }
+.doom-view .mc-model { position: absolute; inset: 0; width: 320px; height: 320px; margin: 0; }
+.doom-fx { position: absolute; inset: 0; width: 320px; height: 320px; pointer-events: none; image-rendering: pixelated; }
+.doom-fx.front { z-index: 2; }
+.doom-view .mc-model { z-index: 1; }
+.doom-tile { image-rendering: pixelated; background: #0a0d08; }

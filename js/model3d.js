@@ -100,33 +100,38 @@ async function buildRoot(model, U, paths) {
   return root;
 }
 
-/** data-model may list several ids separated by spaces (e.g. a body and a moving part); the first sets display. */
-export async function mountModel(stage, paths = SITE_PATHS) {
+/**
+ * Builds the model(s) named in data-model (several ids separated by spaces, e.g. a body and a moving part; the first
+ * sets display) and returns a view: matrix(spin, tiltX, tiltY) is the exact screen transform (orthographic, model
+ * units -> px from the stage centre), apply(m) draws with it. Outside code (particles) can project with the same matrix.
+ */
+export async function createModelView(stage, paths = SITE_PATHS) {
   const ids = stage.dataset.model.trim().split(/\s+/).slice(0, 4);
   const models = await Promise.all(ids.map((id) => resolveModel(id, jsonLoader(paths))));
   const size = stage.clientWidth || 160;
   const U = size / 16;
   const roots = await Promise.all(models.map((m) => buildRoot(m, U, paths)));
   stage.replaceChildren(...roots);
-  const model = models[0];
+  const gui = displayMatrix(models[0].display.gui);
+  const matrix = (spin = 0, tiltX = 0, tiltY = 0) => chain(
+    scale(U, -U, U),                                     // game space (y up) -> screen space (y down)
+    rotate('x', tiltX), rotate('y', tiltY),
+    gui,
+    rotate('y', spin),                                   // spin about the model's own centre
+    translate(-8, -8, -8));                              // the game renders models centred on the block
+  const apply = (m) => { const t = css(m); for (const r of roots) r.style.transform = t; };
+  return { U, size, matrix, apply };
+}
 
-  const gui = displayMatrix(model.display.gui);
+export async function mountModel(stage, paths = SITE_PATHS) {
+  const view = await createModelView(stage, paths);
   const spinSpeed = Number(stage.dataset.spin) || 0;      // degrees per second about the model's own up axis
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let spin = Number(stage.dataset.angle) || 0, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0, last = 0, visible = true;
-
-  const draw = () => {
-    const t = css(chain(
-      scale(U, -U, U),                                   // game space (y up) -> screen space (y down)
-      rotate('x', tiltX), rotate('y', tiltY),
-      gui,
-      rotate('y', spin),                                 // spin about the model's own centre
-      translate(-8, -8, -8)));                           // the game renders models centred on the block
-    for (const r of roots) r.style.transform = t;
-  };
+  const draw = () => view.apply(view.matrix(spin, tiltX, tiltY));
   draw();
-  if (still || stage.dataset.still === '1') { stage.dataset.ready = '1'; return; }
   stage.dataset.ready = '1';
+  if (still || stage.dataset.still === '1') return;
 
   stage.addEventListener('pointermove', (e) => {
     const r = stage.getBoundingClientRect();
