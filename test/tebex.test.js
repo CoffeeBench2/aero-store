@@ -44,3 +44,8 @@ test('Tebex error text is surfaced but never as HTML', async () => {
     : { ok: false, status: 400, json: async () => ({ detail: "The product isn't purchasable" }) };
   await assert.rejects(startCheckout(f, 'OREANT', 7828595), /isn't purchasable/);
 });
+
+test('non-premium name gets a plain explanation', async () => {
+  const f = async () => ({ ok: false, status: 404, json: async () => ({ detail: 'Invalid Username provided' }) });
+  await assert.rejects(startCheckout(f, 'NoSuchUser1', 7828595), /no premium Minecraft account called NoSuchUser1/);
+});
