@@ -1,10 +1,14 @@
 {
   "ranks": {
-    "DECKHAND":  ["Rank badge ⚓", "8 name colours", "Cloud Walker trail"],
-    "NAVIGATOR": ["Everything in Deckhand", "Every name colour, bold", "All rank trails"],
-    "CAPTAIN":   ["Everything in Navigator", "Two-colour gradient names", "Join and leave messages", "Airship contrails", "Ornithopter wings"],
-    "ADMIRAL":   ["Everything in Captain", "Three-colour gradients", "Custom chat title", "Aurora Ribbon contrail (Admiral only)", "Prism wings (Admiral only)"],
-    "EMPEROR":   ["Everything in Admiral", "Never moved for being AFK", "Imperial aura + trail (Emperor only)", "Lightning arrival when you join", "Join when the server is full"]
+    "DECKHAND":  ["⚓ badge next to your name", "8 name colours", "Cloud Walker trail"],
+    "NAVIGATOR": ["Everything Deckhand has", "Any name colour, and bold", "Every rank trail"],
+    "CAPTAIN":   ["Everything Navigator has", "Two-colour gradient names", "Your own join and leave messages", "Contrails behind your airship"],
+    "ADMIRAL":   ["Everything Captain has", "Three-colour gradient names", "A custom chat title", "Aurora Ribbon contrail, Admirals only"],
+    "EMPEROR":   ["Everything Admiral has", "Never moved for being AFK", "Imperial aura and trail, Emperors only", "A lightning strike when you join", "Gets in when the server is full"]
   },
-  "beansBuy": []
+  "beansBuy": [
+    { "kind": "Trails", "from": 150, "to": 300, "what": "Particles at your feet.", "examples": ["Ink Splash", "Honey Drip", "Copper Patina", "Rainbow Road"] },
+    { "kind": "Auras", "from": 300, "to": 450, "what": "Something floating over your head.", "examples": ["Personal Raincloud", "Propeller Cap"] },
+    { "kind": "Airship contrails", "from": 650, "to": 1250, "what": "A wake behind the ship you're flying.", "examples": ["Sakura Drift", "Starlight", "Rainbow Wake"] }
+  ]
 }

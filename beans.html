@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://gist.githubusercontent.com https://*.tebex.io data:; connect-src 'self' https://headless.tebex.io https://gist.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Coffee Beans | Coffee's Aero SMP store</title>
+<meta name="description" content="Coffee Bean packs for Coffee's Aero SMP. Spend them in game with /shop.">
+<link rel="icon" href="img/logo.webp" type="image/webp">
+<script src="js/frame.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/beans-page.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span></a>
+  <nav aria-label="Store">
+    <a href="./">Home</a>
+    <a href="ranks.html">Ranks</a>
+    <a href="beans.html" aria-current="page">Coffee Beans</a>
+  </nav>
+</header>
+<main>
+<section class="panel">
+  <h1>Coffee Beans</h1>
+  <p class="lead">Beans are the server's shop money. Buy a pack here, then spend them in game with <code>/shop</code>.</p>
+  <p>Packs are one-off payments, nothing renews. Beans go to the name you type below.</p>
+</section>
+
+<section class="panel who" aria-labelledby="who-h">
+  <h2 id="who-h">Who's it for?</h2>
+  <label>Minecraft name
+    <input type="text" id="who-name" autocomplete="username" spellcheck="false" maxlength="16" required>
+  </label>
+  <p class="note">Premium or offline account, use the name you play with.</p>
+</section>
+
+<div id="bean-cards" class="cards beans" aria-live="polite"><p class="panel">Loading packs...</p></div>
+<p id="bean-error" class="error" role="alert"></p>
+
+<section class="panel" aria-labelledby="spend-h">
+  <h2 id="spend-h">What you can get with them</h2>
+  <div id="spend" class="spend"></div>
+  <p class="note">Prices are from the in-game shop and can change. Some items are rank-only and never sold for beans.</p>
+</section>
+</main>
+<footer>
+  <p>Checkout, receipts and refunds are handled by Tebex. Stuck on something? Ask us on Discord.</p>
+  <nav aria-label="Links">
+    <a href="https://discord.gg/AnFUh5vTz6" rel="noopener noreferrer">Discord</a>
+    <a href="https://checkout.tebex.io/payment-history" rel="noopener noreferrer">Your Tebex payments</a>
+    <a href="https://coffeesaerosmp.tebex.store/" rel="noopener noreferrer">Old store page</a>
+    <a href="https://checkout.tebex.io/terms" rel="noopener noreferrer">Tebex terms</a>
+    <a href="https://checkout.tebex.io/privacy" rel="noopener noreferrer">Tebex privacy</a>
+    <a href="https://checkout.tebex.io/impressum" rel="noopener noreferrer">Impressum</a>
+  </nav>
+</footer>
+</div>
+</body>
+</html>

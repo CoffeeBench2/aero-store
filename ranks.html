@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://gist.githubusercontent.com https://*.tebex.io data:; connect-src 'self' https://headless.tebex.io https://gist.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Ranks | Coffee's Aero SMP store</title>
+<meta name="description" content="Monthly cosmetic ranks for Coffee's Aero SMP: Deckhand, Navigator, Captain, Admiral and Emperor.">
+<link rel="icon" href="img/logo.webp" type="image/webp">
+<script src="js/frame.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/ranks-page.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span></a>
+  <nav aria-label="Store">
+    <a href="./">Home</a>
+    <a href="ranks.html" aria-current="page">Ranks</a>
+    <a href="beans.html">Coffee Beans</a>
+  </nav>
+</header>
+<main>
+<section class="panel">
+  <h1>Ranks</h1>
+  <p class="lead">Ranks are monthly and only change how you look. Each rank has everything the ranks below it have.</p>
+  <p>You get yours in game a few seconds after Tebex confirms the payment. You can cancel any time, and you keep the rank until the month you paid for runs out.</p>
+</section>
+
+<section class="panel who" aria-labelledby="who-h">
+  <h2 id="who-h">Who's it for?</h2>
+  <form id="who-form" novalidate>
+    <label>Minecraft name
+      <input type="text" id="who-name" autocomplete="username" spellcheck="false" maxlength="16" inputmode="text" required>
+    </label>
+    <button type="submit">Check my rank</button>
+  </form>
+  <p class="note">Premium or offline account, use the name you play with.</p>
+  <div id="who-out" aria-live="polite"></div>
+</section>
+
+<div id="rank-cards" class="cards" aria-live="polite"><p class="panel">Loading ranks...</p></div>
+
+<section id="checkout" class="panel checkout" hidden aria-live="polite"></section>
+
+<section class="panel">
+  <h2>Changing rank</h2>
+  <p>Going up? The new rank starts straight away, and whatever is left of your old month gets turned into days on the new rank, worked out by price.</p>
+  <p>Going down? You keep the rank you have until it runs out, then the new one takes over. No days are lost either way.</p>
+  <p><strong>Tebex won't cancel your old rank for you.</strong> If you leave it running you pay for both every month. Cancel it from <a href="https://checkout.tebex.io/payment-history" rel="noopener noreferrer">your Tebex payments</a> or with the link in the email Tebex sent when you subscribed.</p>
+</section>
+</main>
+<footer>
+  <p>Checkout, receipts and refunds are handled by Tebex. Stuck on something? Ask us on Discord.</p>
+  <nav aria-label="Links">
+    <a href="https://discord.gg/AnFUh5vTz6" rel="noopener noreferrer">Discord</a>
+    <a href="https://checkout.tebex.io/payment-history" rel="noopener noreferrer">Your Tebex payments</a>
+    <a href="https://coffeesaerosmp.tebex.store/" rel="noopener noreferrer">Old store page</a>
+    <a href="https://checkout.tebex.io/terms" rel="noopener noreferrer">Tebex terms</a>
+    <a href="https://checkout.tebex.io/privacy" rel="noopener noreferrer">Tebex privacy</a>
+    <a href="https://checkout.tebex.io/impressum" rel="noopener noreferrer">Impressum</a>
+  </nav>
+</footer>
+</div>
+</body>
+</html>
