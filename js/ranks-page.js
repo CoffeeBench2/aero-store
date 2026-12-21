@@ -30,7 +30,7 @@ function showWho() {
   }
   const line = who.current === null ? `No rank on ${who.name}. Pick any of them.`
     : who.current === 'UNKNOWN_HAS_RANK' ? `Not sure is fine. We'll treat ${who.name} as having a rank, just in case.`
-    : `${who.name} is a ${RANK_NAMES[who.current]} right now.`;
+    : `${who.name} has ${RANK_NAMES[who.current]} right now.`;
   const change = el('button', { type: 'button', class: 'plain small' }, 'Change');
   change.addEventListener('click', () => { who.current = undefined; refresh(); });
   out.append(el('p', { class: 'status' }, line, ' ', change));
