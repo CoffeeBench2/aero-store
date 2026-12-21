@@ -35,7 +35,8 @@ export function frame(stops, length, nowMs) {
 function paint(el, text, now) {
   const cols = frame(DOOM_STOPS, text.length, now);
   if (el.childElementCount !== text.length || el.dataset.text !== text) {
-    el.replaceChildren(...[...text].map((ch) => { const s = document.createElement('span'); s.textContent = ch; return s; }));
+    // U+FE0E asks for the plain text glyph, so the skull is coloured by the gradient like in game, not a colour emoji
+    el.replaceChildren(...[...text].map((ch) => { const s = document.createElement('span'); s.textContent = ch === '☠' ? '☠︎' : ch; return s; }));
     el.dataset.text = text;
   }
   [...el.children].forEach((s, i) => { s.style.color = `#${cols[i].toString(16).padStart(6, '0')}`; });
@@ -136,7 +137,7 @@ export async function startDoomPreview(root) {
   const draw = (now) => {
     const m = view.matrix(yaw, pitch, 0);
     view.apply(m);
-    paint(title, 'DOOM', now);
+    paint(title, '☠ DOOM', now);                // Titles DOOM text, 6 characters like the server
     paint(nameEl, (input && input.value.trim()) || 'Doombringer', now);
     const pt = acc / TICK_MS;
     for (const c of ctxs) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, view.size, view.size); c.imageSmoothingEnabled = false; }
