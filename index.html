@@ -26,6 +26,7 @@
     <a href="./" aria-current="page">Home</a>
     <a href="ranks.html">Ranks</a>
     <a href="beans.html">Coffee Beans</a>
+    <a href="doom.html" class="doom-link" hidden>DOOM</a>
   </nav>
 </header>
 <main>
@@ -46,18 +47,11 @@
     <img src="img/door-beans.webp" alt="" width="120" height="120">
     <div><h2>Coffee Beans</h2><p>One-off packs. Spend them in game with /shop on trails, auras and contrails.</p></div>
   </a>
+  <a class="panel door door-doom doom-link" href="doom.html" hidden>
+    <span class="doom-skull" aria-hidden="true">&#9760;</span>
+    <div><h2><span class="doom-title">DOOM</span></h2><p>Limited. A title, a green name and a green aura, yours to keep.</p></div>
+  </a>
 </div>
-
-<section id="doom" class="panel doom" hidden aria-labelledby="doom-h">
-  <h2 id="doom-h"><span class="doom-title">&#9760; DOOM</span></h2>
-  <p class="lead">The DOOM title, your name in the same green, and a green aura that follows you around.</p>
-  <p>One payment of <strong id="doom-price"></strong>, yours to keep. Only on sale until 31 January.</p>
-  <div class="doom-buy">
-    <label>Minecraft name <input type="text" id="doom-name" autocomplete="username" spellcheck="false" maxlength="16"></label>
-    <button type="button" id="doom-go">Get DOOM</button>
-  </div>
-  <p id="doom-error" class="error" role="alert"></p>
-</section>
 
 <section class="panel bench" aria-labelledby="bench-h">
   <h2 id="bench-h">From the workshop</h2>

@@ -1,27 +1,48 @@
-// The limited DOOM pack on the home page. Hidden unless Tebex is actually selling it (the package is enabled).
+// The limited DOOM pack: a tab (home tile + menu link) and its own page, doom.html.
+// Shown only while Tebex sells package 7896960, or for the owner with ?preview=doom (buying switched off).
 import { loadPackages } from './tebex.js';
 import { isValidName } from './validate.js';
 import { money, goToCheckout } from './shared.js';
 
+export function previews() {
+  const p = new URLSearchParams(location.search).get('preview') || '';
+  return new Set(p.split(',').filter((x) => x === 'doom' || x === 'supporters'));
+}
+
+/** Keep ?preview=... on links between our pages while previewing. */
+function carryPreview(list) {
+  if (!list.size) return;
+  const q = `preview=${[...list].join(',')}`;
+  for (const a of document.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href');
+    if (href === './' || /^[a-z]+\.html$/.test(href)) a.setAttribute('href', `${href}?${q}`);
+  }
+}
+
 export async function showDoom() {
-  const box = document.getElementById('doom');
-  if (!box) return;
+  const preview = previews();
+  carryPreview(preview);
   let pack;
   try {
     pack = (await loadPackages(fetch.bind(window))).find((p) => p.kind === 'limited' && p.limited === 'doom');
   } catch { /* store unreachable */ }
-  if (!pack) {
-    // ?preview=doom shows the section before Tebex sells it, with buying switched off
-    if (new URLSearchParams(location.search).get('preview') !== 'doom') return;
+  const previewing = !pack && preview.has('doom');
+  if (!pack && !previewing) return;
+
+  for (const el of document.querySelectorAll('.doom-link')) el.hidden = false;
+  const page = document.getElementById('doom');
+  if (!page) return;
+  page.hidden = false;
+  document.getElementById('doom-off')?.remove();
+
+  const go = document.getElementById('doom-go'), err = document.getElementById('doom-error'), name = document.getElementById('doom-name');
+  if (previewing) {
     document.getElementById('doom-price').textContent = '$39.99';
-    const go = document.getElementById('doom-go');
     go.disabled = true;
     go.textContent = 'Coming soon';
-    box.hidden = false;
     return;
   }
   document.getElementById('doom-price').textContent = money(pack);
-  const go = document.getElementById('doom-go'), err = document.getElementById('doom-error'), name = document.getElementById('doom-name');
   go.addEventListener('click', () => {
     if (!isValidName(name.value)) {
       err.textContent = 'Type your Minecraft name first (3 to 16 letters, numbers or _).';
@@ -30,5 +51,4 @@ export async function showDoom() {
     }
     goToCheckout(go, err, name.value, pack.id);
   });
-  box.hidden = false;
 }

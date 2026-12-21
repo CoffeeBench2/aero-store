@@ -4,7 +4,7 @@ import { SUPPORTERS_URL } from './config.js';
 import { parseSupporters } from './validate.js';
 import { startParticles } from './particles.js';
 import { showBill } from './bill.js';
-import { showDoom } from './doom.js';
+import { showDoom, previews } from './doom.js';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '2';
@@ -43,14 +43,38 @@ function setupPolicy() {
   if (seen !== POLICY_VERSION) d.showModal();
 }
 
+/** Owner preview only (?preview=supporters): sample heads, named after the players in our store renders. */
+function sampleSupporters() {
+  const skins = [['#6b4226', '#c89b74'], ['#e2b45a', '#f1c9a0'], ['#2b1d12', '#8d5a3b'], ['#b5452f', '#e0b089'],
+    ['#3a3a3a', '#d8a47f'], ['#7a4a2a', '#a8714f'], ['#c8922e', '#f0d0b0'], ['#4b2e1e', '#6f4e37']];
+  const names = ['Sunny', 'Kai', 'Zuri', 'Makena', 'Steve', 'Alex', 'Noor', 'Ari'];
+  return names.map((name, i) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 8;
+    const g = c.getContext('2d');
+    const [hair, skin] = skins[i];
+    g.fillStyle = skin; g.fillRect(0, 0, 8, 8);
+    g.fillStyle = hair; g.fillRect(0, 0, 8, 2); g.fillRect(0, 2, 1, 2); g.fillRect(7, 2, 1, 2);
+    g.fillStyle = '#fff'; g.fillRect(1, 4, 2, 1); g.fillRect(5, 4, 2, 1);
+    g.fillStyle = '#3b2a5a'; g.fillRect(2, 4, 1, 1); g.fillRect(5, 4, 1, 1);
+    g.fillStyle = '#8a4a3a'; g.fillRect(3, 6, 2, 1);
+    return { name, face: c.toDataURL('image/png') };
+  });
+}
+
 async function setupSupporters() {
   const box = document.getElementById('supporters');
-  if (!box || SUPPORTERS_URL.includes('<')) return;     // list not published yet: keep the strip hidden
+  if (!box) return;
   let list = [];
-  try {
-    const r = await fetch(SUPPORTERS_URL, { cache: 'no-store', credentials: 'omit' });
-    if (r.ok) list = parseSupporters(await r.json());
-  } catch { return; }
+  if (previews().has('supporters')) {
+    list = sampleSupporters();
+  } else {
+    if (SUPPORTERS_URL.includes('<')) return;            // list not published yet: keep the strip hidden
+    try {
+      const r = await fetch(SUPPORTERS_URL, { cache: 'no-store', credentials: 'omit' });
+      if (r.ok) list = parseSupporters(await r.json());
+    } catch { return; }
+  }
   if (list.length < 3) return;
   const face = (s) => el('li', {}, el('img', { src: s.face, alt: '', width: 32, height: 32, loading: 'lazy' }), el('span', {}, s.name));
   // two copies back to back so the loop has no seam; the second copy is hidden from screen readers

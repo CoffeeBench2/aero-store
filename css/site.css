@@ -277,3 +277,17 @@ dialog.policy li { margin: 6px 0; }
 .doom button:hover:not(:disabled) { background: #8bff6e; }
 .doom .error { color: #ff8a7a; }
 @media (prefers-reduced-motion: reduce) { .doom-title { animation: none; } }
+
+/* DOOM as a tab: third tile on the home page + its own page */
+.doors:has(.door-doom:not([hidden])) { grid-template-columns: repeat(3, 1fr); }
+.door-doom { background: radial-gradient(circle at 20% 30%, rgba(90, 255, 60, .14), transparent 60%), #12170f; border-color: #2c4a1c; color: #d9f5c8; box-shadow: 0 5px 0 #0a0d08, 0 0 18px rgba(90, 255, 60, .15); }
+.door-doom:hover { color: #d9f5c8; border-color: #5aff3c; }
+.door-doom p { color: #d9f5c8; }
+.doom-skull { width: 120px; height: 120px; display: grid; place-items: center; font-size: 72px; color: #5aff3c; text-shadow: 0 0 14px rgba(90, 255, 60, .6); background: #0a0d08; border-radius: 4px; }
+.top nav a.doom-link { color: #8bff6e; }
+.doom h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+.doom-list { margin: 0 0 18px; padding-left: 1.2em; color: #d9f5c8; }
+.doom-list li { margin: 6px 0; }
+.doom .note { color: #a9c79a; }
+@media (max-width: 900px) { .doors:has(.door-doom:not([hidden])) { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .doom-skull { width: 84px; height: 84px; font-size: 52px; } }
