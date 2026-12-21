@@ -9,8 +9,17 @@ export async function showDoom() {
   let pack;
   try {
     pack = (await loadPackages(fetch.bind(window))).find((p) => p.kind === 'limited' && p.limited === 'doom');
-  } catch { return; }
-  if (!pack) return;
+  } catch { /* store unreachable */ }
+  if (!pack) {
+    // ?preview=doom shows the section before Tebex sells it, with buying switched off
+    if (new URLSearchParams(location.search).get('preview') !== 'doom') return;
+    document.getElementById('doom-price').textContent = '$39.99';
+    const go = document.getElementById('doom-go');
+    go.disabled = true;
+    go.textContent = 'Coming soon';
+    box.hidden = false;
+    return;
+  }
   document.getElementById('doom-price').textContent = money(pack);
   const go = document.getElementById('doom-go'), err = document.getElementById('doom-error'), name = document.getElementById('doom-name');
   go.addEventListener('click', () => {
