@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidName, normaliseName, safeCheckoutUrl, parseRanks } from '../js/validate.js';
+import { isValidName, normaliseName, safeCheckoutUrl } from '../js/validate.js';
 
 test('names: Java rules only', () => {
   for (const ok of ['abc', 'OREANT', 'Mr_Coffee_Bench1', 'a'.repeat(16)]) assert.equal(isValidName(ok), true, ok);
@@ -17,12 +17,13 @@ test('checkout url: https tebex hosts only', () => {
     assert.equal(safeCheckoutUrl(bad), null, String(bad));
 });
 
-test('ranks.json: schema enforced, junk dropped', () => {
-  const r = parseRanks({ v: 1, updated: '2026-12-21T00:00:00Z',
-    players: { oreant: 'EMPEROR', bob: 'admiral', '<img>': 'CAPTAIN', eve: 'GOD', ann: 7 } });
-  assert.deepEqual(r, new Map([['oreant', 'EMPEROR']]));
-  assert.equal(parseRanks(null).size, 0);
-  assert.equal(parseRanks({ v: 2, players: { a_b: 'CAPTAIN' } }).size, 0);
-  assert.equal(parseRanks({ v: 1, players: [] }).size, 0);
-  assert.equal(parseRanks({ v: 1, players: { ['__proto__']: 'CAPTAIN' } }).size, 0);
+import { parseSupporters } from '../js/validate.js';
+test('supporters.json: names + png data faces only', () => {
+  const face = 'data:image/png;base64,iVBORw0KGgo=';
+  const r = parseSupporters({ v: 1, supporters: [
+    { name: 'OREANT', face }, { name: 'bad name', face }, { name: 'Evil', face: 'https://evil.com/x.png' },
+    { name: 'Svg', face: 'data:image/svg+xml;base64,PHN2Zz4=' }, { name: 'Big', face: face + 'A'.repeat(5000) }, null] });
+  assert.deepEqual(r, [{ name: 'OREANT', face }]);
+  assert.deepEqual(parseSupporters({ v: 2, supporters: [{ name: 'abc', face }] }), []);
+  assert.deepEqual(parseSupporters(null), []);
 });

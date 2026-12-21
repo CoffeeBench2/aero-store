@@ -6,15 +6,22 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://gist.githubusercontent.com https://*.tebex.io data:; connect-src 'self' https://headless.tebex.io https://gist.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Coffee's Aero SMP store</title>
-<meta name="description" content="Ranks and Coffee Beans for Coffee's Aero SMP, a Create: Aeronautics server for premium and offline accounts.">
+<meta name="description" content="Ranks and Coffee Beans for Coffee's Aero SMP, a Create: Aeronautics airship server.">
 <link rel="icon" href="img/logo.webp" type="image/webp">
 <script src="js/frame.js"></script>
 <link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/site.js"></script>
 </head>
 <body>
+<div class="sky" aria-hidden="true">
+  <img class="cloud c1" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="cloud c2" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="cloud c3" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="ship" src="img/airship.svg" alt="" width="192" height="104">
+</div>
 <div class="wrap">
 <header class="top">
-  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span></a>
+  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span><img class="cog" src="img/cog.svg" alt="" width="22" height="22"></a>
   <nav aria-label="Store">
     <a href="./" aria-current="page">Home</a>
     <a href="ranks.html">Ranks</a>
@@ -25,7 +32,7 @@
 <section class="hero">
   <img src="img/hero.webp" alt="Five players on an airship deck at sunset, one for each rank" width="1600" height="702">
   <div class="over">
-    <h1>Coffee's Aero SMP store</h1>
+    <h1><span class="nametag">Coffee's Aero SMP store</span></h1>
     <p>Ranks and Coffee Beans for the server. It's all cosmetic: you'll look good up there, you won't hit any harder.</p>
   </div>
 </section>
@@ -48,8 +55,12 @@
 </section>
 
 <section class="panel">
-  <h2>Premium or offline, both work</h2>
-  <p>Our server takes premium and offline (non-premium) accounts, and so does this store. Type the name you play with and your rank or beans land on that account.</p>
+  <h2>Premium accounts only</h2>
+  <p>Buying needs a premium (paid) Minecraft account. Type the exact name you play with and your rank or beans land on that account. Offline accounts can still play on the server, they just can't buy from the store.</p>
+</section>
+<section id="supporters" class="supporters" hidden aria-label="Supporters">
+  <h2>Thanks to everyone keeping us in the air</h2>
+  <div class="belt"><div class="track"></div></div>
 </section>
 </main>
 <footer>

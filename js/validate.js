@@ -1,6 +1,5 @@
 // Pure input/output checks. Everything from the network or the user is untrusted.
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
-const RANKS = new Set(['DECKHAND', 'NAVIGATOR', 'CAPTAIN', 'ADMIRAL', 'EMPEROR']);
 
 export function isValidName(s) {
   return typeof s === 'string' && NAME_RE.test(s.trim());
@@ -20,15 +19,17 @@ export function safeCheckoutUrl(raw) {
   return h === 'tebex.io' || h.endsWith('.tebex.io') ? u.href : null;
 }
 
-/** ranks.json -> Map(lowercase name -> RANK). Drops anything that does not match the schema exactly. */
-export function parseRanks(json) {
-  const out = new Map();
-  if (!json || typeof json !== 'object' || json.v !== 1) return out;
-  const p = json.players;
-  if (!p || typeof p !== 'object' || Array.isArray(p)) return out;
-  for (const [name, rank] of Object.entries(p)) {
-    if (name === '__proto__' || !NAME_RE.test(name) || name !== name.toLowerCase()) continue;
-    if (typeof rank === 'string' && RANKS.has(rank)) out.set(name, rank);
+const FACE_RE = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/** supporters.json -> [{name, face}] (max 60). Drops anything that does not match the schema exactly. */
+export function parseSupporters(json) {
+  if (!json || typeof json !== 'object' || json.v !== 1 || !Array.isArray(json.supporters)) return [];
+  const out = [];
+  for (const s of json.supporters) {
+    if (!s || typeof s.name !== 'string' || !NAME_RE.test(s.name)) continue;
+    if (typeof s.face !== 'string' || s.face.length > 4000 || !FACE_RE.test(s.face)) continue;
+    out.push({ name: s.name, face: s.face });
+    if (out.length === 60) break;
   }
   return out;
 }

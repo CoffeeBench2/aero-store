@@ -1,7 +1,7 @@
 import { loadPackages } from './tebex.js';
-import { isValidName, normaliseName, parseRanks } from './validate.js';
+import { isValidName } from './validate.js';
 import { decide, RANK_ORDER } from './switch.js';
-import { RANKS_URL, MANAGE_SUBS_URL } from './config.js';
+import { MANAGE_SUBS_URL } from './config.js';
 import { el } from './dom.js';
 import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js';
 
@@ -10,36 +10,30 @@ const $ = (id) => document.getElementById(id);
 // who.current: undefined = not known yet, null = no rank, a RANK, or 'UNKNOWN_HAS_RANK'
 const who = { name: null, current: undefined };
 let chosen = null;      // the package the player picked
-let directory;          // Map from ranks.json, or null when it can't be read
-
-async function loadDirectory() {
-  if (RANKS_URL.includes('<')) return null;     // gist not set up yet
-  try {
-    const r = await fetch(RANKS_URL, { cache: 'no-store', credentials: 'omit' });
-    return r.ok ? parseRanks(await r.json()) : null;
-  } catch {
-    return null;
-  }
-}
 
 function showWho() {
   const out = $('who-out');
   out.replaceChildren();
   if (!who.name) return;
   if (who.current === undefined) {
-    const yes = el('button', { type: 'button', class: 'plain' }, 'Yes, I have a rank');
-    const no = el('button', { type: 'button', class: 'plain' }, "No, I don't");
-    yes.addEventListener('click', () => { who.current = 'UNKNOWN_HAS_RANK'; refresh(); });
-    no.addEventListener('click', () => { who.current = null; refresh(); });
-    const q = directory ? `We can't see a rank on ${who.name}, but our list can be a few minutes behind. Do you have one right now?`
-      : `We couldn't check ranks just now. Do you have one on ${who.name} right now?`;
-    out.append(el('div', { class: 'ask' }, el('p', {}, q), yes, no));
+    const pick = (value, label) => {
+      const b = el('button', { type: 'button', class: 'plain' }, label);
+      b.addEventListener('click', () => { who.current = value; refresh(); });
+      return b;
+    };
+    out.append(el('div', { class: 'ask' },
+      el('p', {}, `Which rank does ${who.name} have right now? A cancelled rank counts until it runs out.`),
+      pick(null, 'None'),
+      ...RANK_ORDER.map((r) => pick(r, RANK_NAMES[r])),
+      pick('UNKNOWN_HAS_RANK', 'Not sure')));
     return;
   }
   const line = who.current === null ? `No rank on ${who.name}. Pick any of them.`
-    : who.current === 'UNKNOWN_HAS_RANK' ? `Got it, ${who.name} has a rank already.`
+    : who.current === 'UNKNOWN_HAS_RANK' ? `Not sure is fine. We'll treat ${who.name} as having a rank, just in case.`
     : `${who.name} is a ${RANK_NAMES[who.current]} right now.`;
-  out.append(el('p', { class: 'status' }, line));
+  const change = el('button', { type: 'button', class: 'plain small' }, 'Change');
+  change.addEventListener('click', () => { who.current = undefined; refresh(); });
+  out.append(el('p', { class: 'status' }, line, ' ', change));
 }
 
 function explain(state, rank) {
@@ -68,7 +62,7 @@ function showCheckout() {
     return;
   }
   if (who.current === undefined) {
-    box.append(el('p', {}, 'Answer the question above about your current rank first.'));
+    box.append(el('p', {}, 'Tell us your current rank in the box above first.'));
     return;
   }
   const d = decide(who.current, chosen.rank);
@@ -117,7 +111,7 @@ function card(p, perks) {
 }
 
 async function init() {
-  $('who-form').addEventListener('submit', async (e) => {
+  $('who-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const raw = $('who-name').value;
     const out = $('who-out');
@@ -128,9 +122,7 @@ async function init() {
       return;
     }
     who.name = raw.trim();
-    if (directory === undefined) directory = await loadDirectory();
-    const found = directory ? directory.get(normaliseName(raw)) : undefined;
-    who.current = found ?? undefined;   // not on the list -> ask, never assume "no rank"
+    who.current = undefined;   // we never look players up; we ask
     refresh();
   });
 

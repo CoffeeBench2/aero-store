@@ -6,6 +6,18 @@ import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js';
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');
 
+let bestRate = 1;
+
+/** A Create-style fluid tank: how full it is = beans per dollar compared with the best pack. */
+function gauge(p) {
+  const rate = p.beans / p.price;
+  const fill = el('span', { class: 'fill' });
+  fill.style.setProperty('--level', `${Math.round((rate / bestRate) * 100)}%`);
+  return el('div', { class: 'gauge' },
+    el('span', { class: 'tank', role: 'img', 'aria-label': `${Math.round(rate)} beans per dollar` }, fill),
+    el('span', { class: 'rate' }, `${fmt.format(Math.round(rate))} beans per $1`));
+}
+
 function card(p) {
   const buy = el('button', { type: 'button' }, `Buy ${fmt.format(p.beans)} beans`);
   buy.addEventListener('click', () => {
@@ -23,7 +35,7 @@ function card(p) {
     el('div', { class: 'body' },
       el('h3', {}, `${fmt.format(p.beans)} Coffee Beans`),
       el('p', { class: 'price' }, money(p)),
-      el('p', { class: 'rate' }, `About ${fmt.format(Math.round(p.beans / p.price))} beans per dollar`),
+      gauge(p),
       buy));
 }
 
@@ -40,6 +52,7 @@ async function init() {
   try {
     const packs = (await loadPackages(fetch.bind(window))).filter((p) => p.kind === 'beans').sort((a, b) => a.beans - b.beans);
     if (!packs.length) throw new Error('no packs');
+    bestRate = Math.max(...packs.map((p) => p.beans / p.price));
     cards.replaceChildren(...packs.map(card));
   } catch {
     cards.replaceChildren(el('p', { class: 'panel error' }, STORE_DOWN));

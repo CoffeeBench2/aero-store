@@ -10,12 +10,19 @@
 <link rel="icon" href="img/logo.webp" type="image/webp">
 <script src="js/frame.js"></script>
 <link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/site.js"></script>
 <script type="module" src="js/ranks-page.js"></script>
 </head>
 <body>
+<div class="sky" aria-hidden="true">
+  <img class="cloud c1" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="cloud c2" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="cloud c3" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="ship" src="img/airship.svg" alt="" width="192" height="104">
+</div>
 <div class="wrap">
 <header class="top">
-  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span></a>
+  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span><img class="cog" src="img/cog.svg" alt="" width="22" height="22"></a>
   <nav aria-label="Store">
     <a href="./">Home</a>
     <a href="ranks.html" aria-current="page">Ranks</a>
@@ -35,9 +42,9 @@
     <label>Minecraft name
       <input type="text" id="who-name" autocomplete="username" spellcheck="false" maxlength="16" inputmode="text" required>
     </label>
-    <button type="submit">Check my rank</button>
+    <button type="submit">Next</button>
   </form>
-  <p class="note">Premium or offline account, use the name you play with.</p>
+  <p class="note">Premium Minecraft accounts only. Use the exact name you play with.</p>
   <div id="who-out" aria-live="polite"></div>
 </section>
 
@@ -50,6 +57,10 @@
   <p>Going up? The new rank starts straight away, and whatever is left of your old month gets turned into days on the new rank, worked out by price.</p>
   <p>Going down? You keep the rank you have until it runs out, then the new one takes over. No days are lost either way.</p>
   <p><strong>Tebex won't cancel your old rank for you.</strong> If you leave it running you pay for both every month. Cancel it from <a href="https://checkout.tebex.io/payment-history" rel="noopener noreferrer">your Tebex payments</a> or with the link in the email Tebex sent when you subscribed.</p>
+</section>
+<section id="supporters" class="supporters" hidden aria-label="Supporters">
+  <h2>Thanks to everyone keeping us in the air</h2>
+  <div class="belt"><div class="track"></div></div>
 </section>
 </main>
 <footer>

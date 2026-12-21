@@ -10,12 +10,19 @@
 <link rel="icon" href="img/logo.webp" type="image/webp">
 <script src="js/frame.js"></script>
 <link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/site.js"></script>
 <script type="module" src="js/beans-page.js"></script>
 </head>
 <body>
+<div class="sky" aria-hidden="true">
+  <img class="cloud c1" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="cloud c2" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="cloud c3" src="img/cloud.svg" alt="" width="136" height="48">
+  <img class="ship" src="img/airship.svg" alt="" width="192" height="104">
+</div>
 <div class="wrap">
 <header class="top">
-  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span></a>
+  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span><img class="cog" src="img/cog.svg" alt="" width="22" height="22"></a>
   <nav aria-label="Store">
     <a href="./">Home</a>
     <a href="ranks.html">Ranks</a>
@@ -34,7 +41,7 @@
   <label>Minecraft name
     <input type="text" id="who-name" autocomplete="username" spellcheck="false" maxlength="16" required>
   </label>
-  <p class="note">Premium or offline account, use the name you play with.</p>
+  <p class="note">Premium Minecraft accounts only. Use the exact name you play with.</p>
 </section>
 
 <div id="bean-cards" class="cards beans" aria-live="polite"><p class="panel">Loading packs...</p></div>
@@ -44,6 +51,10 @@
   <h2 id="spend-h">What you can get with them</h2>
   <div id="spend" class="spend"></div>
   <p class="note">Prices are from the in-game shop and can change. Some items are rank-only and never sold for beans.</p>
+</section>
+<section id="supporters" class="supporters" hidden aria-label="Supporters">
+  <h2>Thanks to everyone keeping us in the air</h2>
+  <div class="belt"><div class="track"></div></div>
 </section>
 </main>
 <footer>
