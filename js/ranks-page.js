@@ -1,9 +1,9 @@
-import { loadPackages } from './tebex.js';
-import { isValidName } from './validate.js';
-import { decide, RANK_ORDER } from './switch.js';
-import { MANAGE_SUBS_URL } from './config.js';
-import { el } from './dom.js';
-import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js';
+import { loadPackages } from './tebex.js?v=6865bb4c40';
+import { isValidName } from './validate.js?v=6865bb4c40';
+import { decide, RANK_ORDER } from './switch.js?v=6865bb4c40';
+import { MANAGE_SUBS_URL } from './config.js?v=6865bb4c40';
+import { el } from './dom.js?v=6865bb4c40';
+import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=6865bb4c40';
 
 const $ = (id) => document.getElementById(id);
 

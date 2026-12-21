@@ -5,7 +5,7 @@
 //   Core  cosmetics/ParticleFx "aura:doom": rune ring of 6 dust points (0.75 out, turning at 0.06 rad/tick),
 //         rising green flame (35%), two motes orbiting at hand height every 2nd tick, the odd happy-villager spark
 //   vanilla DustParticle / Particle maths for how each dust moves, grows in, shrinks and dies (20 ticks a second)
-import { createModelView } from './model3d.js';
+import { createModelView } from './model3d.js?v=6865bb4c40';
 
 const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
 const CYCLE_MS = 3000;
@@ -172,6 +172,70 @@ export async function startDoomPreview(root) {
     if (visible) {
       if (dragging === null && now - lastInput > 2500) yaw += 0.25;     // slow turntable when nobody is dragging
       draw(now);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+// ---- ambient DOOM magic around a panel or tile: green, dark green and black dust rising off its edges ----
+const MAGIC = [[0x39ff14, 0.45], [0x0b6e0b, 0.35], [0x050805, 0.2]];
+const pickMagic = () => { let r = rand(); for (const [c, w] of MAGIC) { if ((r -= w) <= 0) return c; } return MAGIC[0][0]; };
+
+/** Adds a canvas behind host's content and lets DOOM magic rise around it. perTick ~ how thick the aura is. */
+export function ambientAura(host, perTick = 3) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const PX = 40;                                     // screen px per block for the dust maths
+  const PAD = 18;
+  const c = document.createElement('canvas');
+  c.className = 'aura-fx';
+  c.setAttribute('aria-hidden', 'true');
+  host.prepend(c);
+  const ctx = c.getContext('2d');
+  const tint = document.createElement('canvas'); tint.width = tint.height = 8;
+  const tc = tint.getContext('2d');
+  let parts = [], acc = 0, prev = 0, visible = true, W = 0, Hh = 0, dpr = 1;
+  const size = () => {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = host.clientWidth + PAD * 2; Hh = host.clientHeight + PAD * 2;
+    c.width = W * dpr; c.height = Hh * dpr;
+  };
+  size();
+  new ResizeObserver(size).observe(host);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(host);
+  const spawn = () => {
+    for (let i = 0; i < perTick; i++) {
+      // along the bottom edge and up the sides, like magic seeping off the panel
+      const side = rand();
+      let x, y;
+      if (side < 0.5) { x = PAD + rand() * (W - PAD * 2); y = Hh - PAD + (rand() - 0.5) * 8; }
+      else { x = side < 0.75 ? PAD + (rand() - 0.5) * 10 : W - PAD + (rand() - 0.5) * 10; y = PAD + rand() * (Hh - PAD * 2); }
+      const black = pickMagic();
+      const p = new Dust(x / PX, -y / PX, 0, 0, 0.06, 0, black, 0.8 + rand() * 0.7);
+      p.life += 10;                                   // a little longer, so it drifts up past the edge
+      parts.push(p);
+    }
+    if (rand() < 0.05) parts.push(new Spark((PAD + rand() * (W - PAD * 2)) / PX, -(PAD + rand() * (Hh - PAD * 2)) / PX, 0));
+  };
+  const loop = (now) => {
+    acc += prev ? Math.min(250, now - prev) : 0;
+    prev = now;
+    while (acc >= TICK_MS) { if (visible) { spawn(); parts = parts.filter((p) => p.tick()); } acc -= TICK_MS; }
+    if (visible) {
+      const pt = acc / TICK_MS;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, Hh);
+      ctx.imageSmoothingEnabled = false;
+      for (const p of parts) {
+        const px = p.size(pt) * 2 * PX;
+        if (px < 0.5) continue;
+        const x = (p.xo + (p.x - p.xo) * pt) * PX, y = -(p.yo + (p.y - p.yo) * pt) * PX;
+        const img = p.spark ? STAR : SPRITES[p.frame()];
+        tc.globalCompositeOperation = 'copy'; tc.drawImage(img, 0, 0);
+        tc.globalCompositeOperation = 'multiply'; tc.fillStyle = `rgb(${p.rgb.join(',')})`; tc.fillRect(0, 0, 8, 8);
+        tc.globalCompositeOperation = 'destination-in'; tc.drawImage(img, 0, 0);
+        ctx.drawImage(tint, x - px / 2, y - px / 2, px, px);
+      }
     }
     requestAnimationFrame(loop);
   };

@@ -1,9 +1,10 @@
 // The limited DOOM pack: a tab (home tile + menu link) and its own page, doom.html.
 // Shown only while Tebex sells package 7896960, or for the owner with ?preview=doom (buying switched off).
-import { loadPackages } from './tebex.js';
-import { isValidName } from './validate.js';
-import { money, goToCheckout } from './shared.js';
-import { startDoomPreview } from './doom-preview.js';
+import { loadPackages } from './tebex.js?v=6865bb4c40';
+import { isValidName } from './validate.js?v=6865bb4c40';
+import { money, goToCheckout } from './shared.js?v=6865bb4c40';
+import { startDoomPreview, ambientAura } from './doom-preview.js?v=6865bb4c40';
+import { mountModel } from './model3d.js?v=6865bb4c40';
 
 export function previews() {
   const p = new URLSearchParams(location.search).get('preview') || '';
@@ -31,9 +32,16 @@ export async function showDoom() {
   if (!pack && !previewing) return;
 
   for (const el of document.querySelectorAll('.doom-link')) el.hidden = false;
+  const tile = document.querySelector('.door-doom');
+  if (tile) {
+    const head = tile.querySelector('.doom-head');
+    if (head) mountModel(head).catch(() => head.remove());
+    ambientAura(tile, 3);
+  }
   const page = document.getElementById('doom');
   if (!page) return;
   page.hidden = false;
+  ambientAura(page, 4);
   document.getElementById('doom-off')?.remove();
   const pv = page.querySelector('.doom-preview');
   if (pv) startDoomPreview(pv).catch(() => pv.remove());

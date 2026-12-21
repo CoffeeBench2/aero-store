@@ -302,3 +302,10 @@ dialog.policy li { margin: 6px 0; }
 .doom-fx.front { z-index: 2; }
 .doom-view .mc-model { z-index: 1; }
 .doom-tile { image-rendering: pixelated; background: #0a0d08; }
+
+/* DOOM magic aura (js/doom-preview.js ambientAura) + the turning DOOM head on the tile */
+.door-doom, .doom { position: relative; overflow: visible; }
+.door-doom > :not(.aura-fx), .doom > :not(.aura-fx) { position: relative; z-index: 1; }
+.aura-fx { position: absolute; left: -18px; top: -18px; width: calc(100% + 36px); height: calc(100% + 36px); pointer-events: none; z-index: 0; image-rendering: pixelated; }
+.door .doom-head { width: 120px; height: 120px; margin: 0; border-radius: 4px; background: radial-gradient(circle at 50% 60%, rgba(90, 255, 60, .22), #0a0d08 70%); }
+@media (max-width: 700px) { .door .doom-head { width: 84px; height: 84px; } }
