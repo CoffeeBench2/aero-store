@@ -264,3 +264,16 @@ dialog.policy li { margin: 6px 0; }
 .credit { margin: 16px 0 0; text-align: center; }
 .bench figcaption { margin-top: 12px; }
 .bench figcaption strong { display: block; font: 700 1.15rem var(--head); }
+
+/* the limited DOOM pack: dark panel, green like the in-game title */
+.doom { background: radial-gradient(circle at 15% 20%, rgba(90, 255, 60, .12), transparent 60%), #12170f; color: #d9f5c8; border-color: #2c4a1c; box-shadow: 0 5px 0 #0a0d08, 0 0 24px rgba(90, 255, 60, .18); }
+.doom .lead, .doom p { color: #d9f5c8; }
+.doom > h2::after { background: #5aff3c; }
+.doom-title { font-size: 2rem; background: linear-gradient(90deg, #1f8f2a, #5aff3c, #b6ff7a, #5aff3c, #1f8f2a); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: doomshift 3s linear infinite; }
+@keyframes doomshift { to { background-position: -200% 0; } }
+.doom-buy { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.doom-buy label { display: grid; gap: 4px; font-weight: 600; flex: 1 1 220px; }
+.doom button { background: #5aff3c; border-color: #0a0d08; box-shadow: 0 3px 0 #0a0d08; }
+.doom button:hover:not(:disabled) { background: #8bff6e; }
+.doom .error { color: #ff8a7a; }
+@media (prefers-reduced-motion: reduce) { .doom-title { animation: none; } }

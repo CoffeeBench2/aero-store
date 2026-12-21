@@ -4,6 +4,7 @@ import { SUPPORTERS_URL } from './config.js';
 import { parseSupporters } from './validate.js';
 import { startParticles } from './particles.js';
 import { showBill } from './bill.js';
+import { showDoom } from './doom.js';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '2';
@@ -61,4 +62,5 @@ async function setupSupporters() {
 setupPolicy();
 setupSupporters();
 showBill();
+showDoom();
 startParticles();

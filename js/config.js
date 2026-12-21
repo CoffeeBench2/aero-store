@@ -12,4 +12,5 @@ export const PACKAGES = Object.freeze({
   7828595: { kind: 'rank', rank: 'EMPEROR' },
   7769915: { kind: 'beans', beans: 100 }, 7769917: { kind: 'beans', beans: 550 },
   7769918: { kind: 'beans', beans: 1200 }, 7828599: { kind: 'beans', beans: 2500 },
+  7896960: { kind: 'limited', limited: 'doom' },
 });
