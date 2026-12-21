@@ -1,5 +1,5 @@
-import { HEADLESS, TOKEN, SITE_URL, PACKAGES } from './config.js?v=0449166c65';
-import { isValidName, safeCheckoutUrl } from './validate.js?v=0449166c65';
+import { HEADLESS, TOKEN, SITE_URL, PACKAGES } from './config.js?v=b63fd89a43';
+import { isValidName, safeCheckoutUrl } from './validate.js?v=b63fd89a43';
 
 const IDENT_RE = /^[A-Za-z0-9-]{1,64}$/;
 

@@ -1,109 +1,128 @@
-import { loadPackages } from './tebex.js?v=0449166c65';
-import { isValidName } from './validate.js?v=0449166c65';
-import { decide, RANK_ORDER } from './switch.js?v=0449166c65';
-import { MANAGE_SUBS_URL } from './config.js?v=0449166c65';
-import { el } from './dom.js?v=0449166c65';
-import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=0449166c65';
+import { loadPackages } from './tebex.js?v=b63fd89a43';
+import { isValidName } from './validate.js?v=b63fd89a43';
+import { decide, RANK_ORDER } from './switch.js?v=b63fd89a43';
+import { MANAGE_SUBS_URL } from './config.js?v=b63fd89a43';
+import { el } from './dom.js?v=b63fd89a43';
+import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=b63fd89a43';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=b63fd89a43';
 
 const $ = (id) => document.getElementById(id);
+const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
-// who.current: undefined = not known yet, null = no rank, a RANK, or 'UNKNOWN_HAS_RANK'
-const who = { name: null, current: undefined };
-let chosen = null;      // the package the player picked
+// current: undefined = not answered, null = no rank, a RANK, or 'UNKNOWN_HAS_RANK'
+const state = { pack: null, name: '', current: undefined };
 
-function showWho() {
-  const out = $('who-out');
-  out.replaceChildren();
-  if (!who.name) return;
-  if (who.current === undefined) {
-    const pick = (value, label) => {
-      const b = el('button', { type: 'button', class: 'plain' }, label);
-      b.addEventListener('click', () => { who.current = value; refresh(); });
-      return b;
-    };
-    out.append(el('div', { class: 'ask' },
-      el('p', {}, `Which rank does ${who.name} have right now? A cancelled rank counts until it runs out.`),
-      pick(null, 'None'),
-      ...RANK_ORDER.map((r) => pick(r, RANK_NAMES[r])),
-      pick('UNKNOWN_HAS_RANK', 'Not sure')));
-    return;
-  }
-  const line = who.current === null ? `No rank on ${who.name}. Pick any of them.`
-    : who.current === 'UNKNOWN_HAS_RANK' ? `Not sure is fine. We'll treat ${who.name} as having a rank, just in case.`
-    : `${who.name} has ${RANK_NAMES[who.current]} right now.`;
-  const change = el('button', { type: 'button', class: 'plain small' }, 'Change');
-  change.addEventListener('click', () => { who.current = undefined; refresh(); });
-  out.append(el('p', { class: 'status' }, line, ' ', change));
+// ---- the in-game title plate on each card (Admiral and Emperor animate like the server) ----
+const animated = [];
+function plate(rank) {
+  const t = TITLES[rank];
+  // U+FE0E: draw the symbol as a plain glyph in the title colour, the way the game does, not as a colour emoji
+  const spans = [...titleText(t)].map((ch, i) => el('span', {}, i === 0 ? `${ch}︎` : ch));
+  const p = el('p', { class: 'rank-plate', 'aria-label': `In game: ${titleText(t)}${t.animated ? ', animated' : ''}` }, ...spans);
+  const paint = (now) => subscriberColours(t, now).forEach((c, i) => { spans[i].style.color = hex(c); });
+  paint(Date.now());
+  if (t.animated) animated.push(paint);
+  return p;
+}
+function animatePlates() {
+  if (!animated.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // the server times the sweep off the real clock, so Date.now() keeps the site in step with the game
+  const loop = () => { const now = Date.now(); for (const f of animated) f(now); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
 }
 
-function explain(state, rank) {
-  const cur = RANK_NAMES[who.current];
-  const r = RANK_NAMES[rank];
-  switch (state) {
-    case 'new': return `${r} goes on ${who.name} as soon as Tebex confirms the payment.`;
-    case 'same': return `${who.name} already has ${r}. It renews on its own, so there's nothing to buy here.`;
+// ---- the buy panel: 1 name, 2 current rank, 3 pay ----
+function explain(s, rank) {
+  const cur = RANK_NAMES[state.current], r = RANK_NAMES[rank], who = state.name.trim();
+  switch (s) {
+    case 'new': return `${r} goes on ${who} as soon as Tebex confirms the payment.`;
+    case 'same': return `${who} already has ${r}. It renews on its own, so there's nothing to buy here.`;
     case 'upgrade': return `${r} starts straight away. What's left of your ${cur} month gets turned into ${r} days, worked out by price.`;
     case 'downgrade': return `You keep ${cur} until it runs out, then ${r} takes over.`;
     default: return `If ${r} is higher than your current rank it starts now and your leftover days carry over. If it's lower, it starts when your current rank ends.`;
   }
 }
 
-function showCheckout() {
-  const box = $('checkout');
-  box.replaceChildren();
-  document.querySelectorAll('.card.chosen').forEach((c) => c.classList.remove('chosen'));
-  if (!chosen) { box.hidden = true; return; }
-  document.querySelector(`.card[data-rank="${chosen.rank}"]`)?.classList.add('chosen');
-  box.hidden = false;
-  box.append(el('h2', {}, `${RANK_NAMES[chosen.rank]}, ${money(chosen)} a month`));
-
-  if (!who.name) {
-    box.append(el('p', {}, 'Type your Minecraft name in the box above first.'));
-    return;
-  }
-  if (who.current === undefined) {
-    box.append(el('p', {}, 'Tell us your current rank in the box above first.'));
-    return;
-  }
-  const d = decide(who.current, chosen.rank);
-  box.append(el('p', {}, explain(d.state, chosen.rank)));
-  if (d.state === 'same') return;
-
-  const buy = el('button', { type: 'button' }, `Pay for ${RANK_NAMES[chosen.rank]} on Tebex`);
-  const err = el('p', { class: 'error', role: 'alert' });
-  if (d.needsCancel) {
-    const old = who.current === 'UNKNOWN_HAS_RANK' ? 'your current rank' : `your ${RANK_NAMES[who.current]} subscription`;
-    const tick = el('input', { type: 'checkbox', id: 'cancel-tick' });
-    buy.disabled = true;
-    tick.addEventListener('change', () => { buy.disabled = !tick.checked; });
-    box.append(el('div', { class: 'cancel' },
-      el('h3', {}, 'Cancel your old rank'),
-      el('p', {}, `Tebex doesn't cancel ${old} for you. If you leave it running, you pay for both ranks every month.`),
-      el('p', {}, 'Cancel it from your Tebex payments page, or use the cancel link in the email Tebex sent when you subscribed.'),
-      el('a', { href: MANAGE_SUBS_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open your Tebex payments'),
-      el('label', { for: 'cancel-tick' }, tick, el('span', {}, "I've cancelled my old rank, or I'll cancel it before it renews."))));
-  }
-  buy.addEventListener('click', () => goToCheckout(buy, err, who.name, chosen.id));
-  box.append(buy, err);
+function step(n, title, ...body) {
+  return el('div', { class: 'step' }, el('h3', {}, el('span', { class: 'step-n' }, String(n)), title), ...body);
 }
 
-function refresh() {
-  showWho();
-  showCheckout();
+function renderSteps(stepTwo, stepThree) {
+  stepTwo.replaceChildren();
+  stepThree.replaceChildren();
+  if (!isValidName(state.name)) return;
+
+  const pick = (value, label) => {
+    const b = el('button', { type: 'button', class: 'plain', 'aria-pressed': String(state.current === value) }, label);
+    b.addEventListener('click', () => { state.current = value; renderSteps(stepTwo, stepThree); });
+    return b;
+  };
+  stepTwo.append(step(2, `Which rank does ${state.name.trim()} have right now?`,
+    el('p', { class: 'note' }, 'A cancelled rank counts until it runs out.'),
+    el('div', { class: 'ask' }, pick(null, 'None'), ...RANK_ORDER.map((r) => pick(r, RANK_NAMES[r])), pick('UNKNOWN_HAS_RANK', 'Not sure'))));
+  if (state.current === undefined) return;
+
+  const pack = state.pack;
+  const d = decide(state.current, pack.rank);
+  const body = [el('p', {}, explain(d.state, pack.rank))];
+  if (d.state !== 'same') {
+    const buy = el('button', { type: 'button', class: 'pay' }, `Pay ${money(pack)} on Tebex`);
+    const err = el('p', { class: 'error', role: 'alert' });
+    if (d.needsCancel) {
+      const old = state.current === 'UNKNOWN_HAS_RANK' ? 'your current rank' : `your ${RANK_NAMES[state.current]} subscription`;
+      const tick = el('input', { type: 'checkbox', id: 'cancel-tick' });
+      buy.disabled = true;
+      tick.addEventListener('change', () => { buy.disabled = !tick.checked; });
+      body.push(el('div', { class: 'cancel' },
+        el('h4', {}, 'Cancel your old rank'),
+        el('p', {}, `Tebex doesn't cancel ${old} for you. If you leave it running, you pay for both ranks every month.`),
+        el('a', { href: MANAGE_SUBS_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open your Tebex payments'),
+        el('label', { for: 'cancel-tick' }, tick, el('span', {}, "I've cancelled my old rank, or I'll cancel it before it renews."))));
+    }
+    buy.addEventListener('click', () => goToCheckout(buy, err, state.name.trim(), pack.id));
+    body.push(buy, err);
+  }
+  stepThree.append(step(3, d.state === 'same' ? 'Nothing to pay' : 'Pay', ...body));
+}
+
+function openPanel(pack) {
+  state.pack = pack;
+  document.querySelectorAll('.card.chosen').forEach((c) => c.classList.remove('chosen'));
+  document.querySelector(`.card[data-rank="${pack.rank}"]`)?.classList.add('chosen');
+  const box = $('checkout');
+  const input = el('input', { type: 'text', id: 'buy-name', autocomplete: 'username', spellcheck: 'false', maxlength: '16' });
+  input.value = state.name;
+  const stepTwo = el('div'), stepThree = el('div');
+  input.addEventListener('input', () => {
+    const before = isValidName(state.name);
+    state.name = input.value;
+    // only redraw when the name turns valid or invalid, or changes while valid (keeps focus in the box)
+    if (before !== isValidName(state.name) || isValidName(state.name)) renderSteps(stepTwo, stepThree);
+  });
+  const back = el('button', { type: 'button', class: 'plain small' }, 'Pick another rank');
+  back.addEventListener('click', () => {
+    box.hidden = true;
+    document.querySelector('.card.chosen')?.classList.remove('chosen');
+    $('rank-cards').scrollIntoView({ behavior: 'smooth' });
+  });
+  box.replaceChildren(
+    el('div', { class: 'checkout-head' }, el('div', {}, plate(pack.rank), el('h2', {}, `${RANK_NAMES[pack.rank]}, ${money(pack)} a month`)), back),
+    step(1, 'Your Minecraft name', el('label', { class: 'sr-only', for: 'buy-name' }, 'Minecraft name'), input,
+      el('p', { class: 'note' }, 'Premium Minecraft accounts only. Use the exact name you play with.')),
+    stepTwo, stepThree);
+  box.hidden = false;
+  renderSteps(stepTwo, stepThree);
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  input.focus({ preventScroll: true });
 }
 
 function card(p, perks) {
-  const lower = p.rank.toLowerCase();
-  const pick = el('button', { type: 'button' }, `Choose ${RANK_NAMES[p.rank]}`);
-  pick.addEventListener('click', () => {
-    chosen = p;
-    refresh();
-    $('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (!who.name) $('who-name').focus({ preventScroll: true });
-  });
+  const pick = el('button', { type: 'button', 'aria-label': `Choose ${RANK_NAMES[p.rank]}` }, 'Choose');
+  pick.addEventListener('click', () => openPanel(p));
   return el('article', { class: 'panel card', 'data-rank': p.rank },
-    el('img', { src: `img/rank-${lower}.webp`, alt: `${RANK_NAMES[p.rank]} rank: a player with the ${RANK_NAMES[p.rank]} nameplate`, width: 600, height: 600, loading: 'lazy' }),
+    el('img', { src: `img/rank-${p.rank.toLowerCase()}.webp`, alt: `${RANK_NAMES[p.rank]} rank: a player with the ${RANK_NAMES[p.rank]} nameplate`, width: 600, height: 600, loading: 'lazy' }),
     el('div', { class: 'body' },
+      plate(p.rank),
       el('h3', {}, RANK_NAMES[p.rank]),
       el('p', { class: 'price' }, money(p), ' ', el('small', {}, 'a month, plus tax where it applies')),
       el('ul', {}, (perks[p.rank] || []).map((t) => el('li', {}, t))),
@@ -111,28 +130,13 @@ function card(p, perks) {
 }
 
 async function init() {
-  $('who-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const raw = $('who-name').value;
-    const out = $('who-out');
-    if (!isValidName(raw)) {
-      who.name = null; who.current = undefined;
-      out.replaceChildren(el('p', { class: 'error' }, 'That isn\'t a Minecraft name. Names are 3 to 16 letters, numbers or _.'));
-      showCheckout();
-      return;
-    }
-    who.name = raw.trim();
-    who.current = undefined;   // we never look players up; we ask
-    refresh();
-  });
-
   const cards = $('rank-cards');
   try {
     const [packages, perks] = await Promise.all([loadPackages(fetch.bind(window)), loadPerks()]);
-    const ranks = packages.filter((p) => p.kind === 'rank')
-      .sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank));
+    const ranks = packages.filter((p) => p.kind === 'rank').sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank));
     if (!ranks.length) throw new Error('no ranks');
     cards.replaceChildren(...ranks.map((p) => card(p, perks.ranks || {})));
+    animatePlates();
   } catch {
     cards.replaceChildren(el('p', { class: 'panel error' }, STORE_DOWN));
   }
