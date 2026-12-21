@@ -7,7 +7,7 @@ const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '2';
 
 function policyDialog() {
-  const ok = el('button', { type: 'button' }, 'Got it');
+  const ok = el('button', { type: 'button', autofocus: true }, 'Got it');
   const d = el('dialog', { class: 'policy', 'aria-labelledby': 'policy-h' },
     el('h2', { id: 'policy-h' }, 'Before you buy'),
     el('ul', {},
