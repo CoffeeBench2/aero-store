@@ -38,3 +38,12 @@ test('server-bill.json is checked before drawing', () => {
     { month: '2026-12', current: '1', target: '2', currency: 'EUR' }])
     assert.equal(parseBill(bad), null, JSON.stringify(bad));
 });
+
+test('DOOM countdown text', async () => {
+  const { timeLeft } = await import('../js/limited.js');
+  const end = Date.UTC(2027, 0, 31, 23, 59);
+  assert.equal(timeLeft(end - 40 * 86400000 - 1000), '40 days left');
+  assert.equal(timeLeft(end - 86400000 - 1), '1 day left');
+  assert.equal(timeLeft(end - 5 * 3600000 - 1), '5 hours left');
+  assert.equal(timeLeft(end + 1), 'ending now');
+});

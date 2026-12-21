@@ -305,7 +305,13 @@ dialog.policy li { margin: 6px 0; }
 
 /* DOOM magic aura (js/doom-preview.js ambientAura) + the turning DOOM head on the tile */
 .door-doom, .doom { position: relative; overflow: visible; }
-.door-doom > :not(.aura-fx), .doom > :not(.aura-fx) { position: relative; z-index: 1; }
+.door-doom > :not(.aura-fx):not(.limited-tag), .doom > :not(.aura-fx):not(.limited-tag) { position: relative; z-index: 1; }
 .aura-fx { position: absolute; left: -18px; top: -18px; width: calc(100% + 36px); height: calc(100% + 36px); pointer-events: none; z-index: 0; image-rendering: pixelated; }
 .door .doom-head { width: 120px; height: 120px; margin: 0; border-radius: 4px; background: radial-gradient(circle at 50% 60%, rgba(90, 255, 60, .22), #0a0d08 70%); }
 @media (max-width: 700px) { .door .doom-head { width: 84px; height: 84px; } }
+
+/* "Limited time" tag on the DOOM tab: a little tooltip-style label, like the game's item tooltips */
+.limited-tag { position: absolute; top: -13px; right: 14px; z-index: 3; padding: 3px 9px 4px; font: 700 .78rem/1 ui-monospace, Consolas, monospace; letter-spacing: .03em; color: #d9ffcf; background: #100010e6; border: 2px solid #2d0a5c; outline: 2px solid #12170f; box-shadow: inset 0 0 0 1px #5aff3c55; white-space: nowrap; animation: tagpulse 2.4s ease-in-out infinite; }
+.limited-tag.inline { position: static; display: inline-block; vertical-align: middle; margin-left: 10px; font-size: .85rem; }
+@keyframes tagpulse { 50% { box-shadow: inset 0 0 0 1px #5aff3c, 0 0 10px #39ff1466; } }
+@media (prefers-reduced-motion: reduce) { .limited-tag { animation: none; } }

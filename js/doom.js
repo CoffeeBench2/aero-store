@@ -1,10 +1,11 @@
 // The limited DOOM pack: a tab (home tile + menu link) and its own page, doom.html.
 // Shown only while Tebex sells package 7896960, or for the owner with ?preview=doom (buying switched off).
-import { loadPackages } from './tebex.js?v=6865bb4c40';
-import { isValidName } from './validate.js?v=6865bb4c40';
-import { money, goToCheckout } from './shared.js?v=6865bb4c40';
-import { startDoomPreview, ambientAura } from './doom-preview.js?v=6865bb4c40';
-import { mountModel } from './model3d.js?v=6865bb4c40';
+import { loadPackages } from './tebex.js?v=f5b18f3e0e';
+import { isValidName } from './validate.js?v=f5b18f3e0e';
+import { money, goToCheckout } from './shared.js?v=f5b18f3e0e';
+import { startDoomPreview, ambientAura } from './doom-preview.js?v=f5b18f3e0e';
+import { timeLeft } from './limited.js?v=f5b18f3e0e';
+import { mountModel } from './model3d.js?v=f5b18f3e0e';
 
 export function previews() {
   const p = new URLSearchParams(location.search).get('preview') || '';
@@ -21,6 +22,11 @@ function carryPreview(list) {
   }
 }
 
+function tickTags() {
+  const text = `Limited time · ${timeLeft()}`;
+  for (const t of document.querySelectorAll('.limited-tag')) t.textContent = text;
+}
+
 export async function showDoom() {
   const preview = previews();
   carryPreview(preview);
@@ -32,6 +38,8 @@ export async function showDoom() {
   if (!pack && !previewing) return;
 
   for (const el of document.querySelectorAll('.doom-link')) el.hidden = false;
+  tickTags();
+  setInterval(tickTags, 60000);
   const tile = document.querySelector('.door-doom');
   if (tile) {
     const head = tile.querySelector('.doom-head');
