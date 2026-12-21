@@ -1,10 +1,10 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=f5b18f3e0e';
-import { SUPPORTERS_URL } from './config.js?v=f5b18f3e0e';
-import { parseSupporters } from './validate.js?v=f5b18f3e0e';
-import { startParticles } from './particles.js?v=f5b18f3e0e';
-import { showBill } from './bill.js?v=f5b18f3e0e';
-import { showDoom, previews } from './doom.js?v=f5b18f3e0e';
+import { el } from './dom.js?v=0449166c65';
+import { SUPPORTERS_URL } from './config.js?v=0449166c65';
+import { parseSupporters } from './validate.js?v=0449166c65';
+import { startParticles } from './particles.js?v=0449166c65';
+import { showBill } from './bill.js?v=0449166c65';
+import { showDoom, previews } from './doom.js?v=0449166c65';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '2';
@@ -66,15 +66,13 @@ async function setupSupporters() {
   const box = document.getElementById('supporters');
   if (!box) return;
   let list = [];
-  if (previews().has('supporters')) {
-    list = sampleSupporters();
-  } else {
-    if (SUPPORTERS_URL.includes('<')) return;            // list not published yet: keep the strip hidden
+  if (!SUPPORTERS_URL.includes('<')) {
     try {
       const r = await fetch(SUPPORTERS_URL, { cache: 'no-store', credentials: 'omit' });
       if (r.ok) list = parseSupporters(await r.json());
-    } catch { return; }
+    } catch { /* no list right now */ }
   }
+  if (list.length < 3 && previews().has('supporters')) list = sampleSupporters();   // owner preview only
   if (list.length < 3) return;
   const face = (s) => el('li', {}, el('img', { src: s.face, alt: '', width: 32, height: 32, loading: 'lazy' }), el('span', {}, s.name));
   // two copies back to back so the loop has no seam; the second copy is hidden from screen readers
