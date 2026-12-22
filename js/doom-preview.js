@@ -7,9 +7,9 @@
 //   vanilla DustParticle / Particle maths for how each dust moves, grows in, shrinks and dies (20 ticks a second)
 import { chain, rotate, scale, translate } from './mcmodel.js?v=0';
 import { loadPlayer } from './player.js?v=0';
-import { STAR, rgb, reserve, dustShade, blit } from './dust.js?v=9981b2bd53';
+import { STAR, rgb, reserve, dustShade, blit } from './dust.js?v=5b9a31c409';
 
-const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
+export const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
 const CYCLE_MS = 3000;
 const H = 1.8;                     // player height in blocks
 const TICK_MS = 50;

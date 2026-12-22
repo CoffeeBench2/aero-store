@@ -1,9 +1,9 @@
 // The one-off packs on packs.html. A pack shows only while Tebex lists it (config.js PACKAGES), or for the owner with
 // ?preview=packs (buying switched off).
-import { el } from './dom.js?v=9981b2bd53';
-import { isValidName } from './validate.js?v=9981b2bd53';
-import { money, livePackages, goToCheckout } from './shared.js?v=9981b2bd53';
-import { timeLeft } from './limited.js?v=9981b2bd53';
+import { el } from './dom.js?v=5b9a31c409';
+import { isValidName } from './validate.js?v=5b9a31c409';
+import { money, livePackages, goToCheckout } from './shared.js?v=5b9a31c409';
+import { timeLeft } from './limited.js?v=5b9a31c409';
 
 export const PACKS = Object.freeze({
   winter: {
