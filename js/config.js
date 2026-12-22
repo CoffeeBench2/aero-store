@@ -19,5 +19,7 @@ export const PACKAGES = Object.freeze({
   7769915: { kind: 'beans', beans: 100 }, 7769917: { kind: 'beans', beans: 550 },
   7769918: { kind: 'beans', beans: 1200 }, 7828599: { kind: 'beans', beans: 2500 },
   7896960: { kind: 'limited', limited: 'doom' },
-  // Add when they exist on Tebex: { kind: 'pack', pack: 'winter' | 'starter' }, { kind: 'pass', rank: 'CAPTAIN', days: 90 }
+  // Shown only while Tebex lists them, so switching a package on there puts it on sale here.
+  7899208: { kind: 'pack', pack: 'winter' }, 7899213: { kind: 'pack', pack: 'starter' },
+  7899215: { kind: 'pass', rank: 'NAVIGATOR', days: 90 }, 7899218: { kind: 'pass', rank: 'CAPTAIN', days: 90 },
 });

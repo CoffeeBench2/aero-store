@@ -1,12 +1,12 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=e2f797b8ef';
-import { SUPPORTERS_URL, SNOW } from './config.js?v=e2f797b8ef';
-import { parseSupporters } from './validate.js?v=e2f797b8ef';
-import { startParticles } from './particles.js?v=e2f797b8ef';
-import { startSnow } from './snow.js?v=e2f797b8ef';
-import { showBill } from './bill.js?v=e2f797b8ef';
-import { showDoom, previews } from './doom.js?v=e2f797b8ef';
-import { showPacks } from './packs.js?v=e2f797b8ef';
+import { el } from './dom.js?v=c09a1c7d16';
+import { SUPPORTERS_URL, SNOW } from './config.js?v=c09a1c7d16';
+import { parseSupporters } from './validate.js?v=c09a1c7d16';
+import { startParticles } from './particles.js?v=c09a1c7d16';
+import { startSnow } from './snow.js?v=c09a1c7d16';
+import { showBill } from './bill.js?v=c09a1c7d16';
+import { showDoom, previews } from './doom.js?v=c09a1c7d16';
+import { showPacks } from './packs.js?v=c09a1c7d16';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '3';

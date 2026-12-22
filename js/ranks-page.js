@@ -1,9 +1,9 @@
-import { isValidName } from './validate.js?v=e2f797b8ef';
-import { decide, RANK_ORDER } from './switch.js?v=e2f797b8ef';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=e2f797b8ef';
-import { el } from './dom.js?v=e2f797b8ef';
-import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=e2f797b8ef';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=e2f797b8ef';
+import { isValidName } from './validate.js?v=c09a1c7d16';
+import { decide, RANK_ORDER } from './switch.js?v=c09a1c7d16';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=c09a1c7d16';
+import { el } from './dom.js?v=c09a1c7d16';
+import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=c09a1c7d16';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=c09a1c7d16';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
