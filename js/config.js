@@ -22,4 +22,6 @@ export const PACKAGES = Object.freeze({
   // Shown only while Tebex lists them, so switching a package on there puts it on sale here.
   7899208: { kind: 'pack', pack: 'winter' }, 7899213: { kind: 'pack', pack: 'starter' },
   7899215: { kind: 'pass', rank: 'NAVIGATOR', days: 90 }, 7899218: { kind: 'pass', rank: 'CAPTAIN', days: 90 },
+  7899229: { kind: 'pass', rank: 'CAPTAIN', lifetime: true }, 7899231: { kind: 'pass', rank: 'ADMIRAL', lifetime: true },
+  7899233: { kind: 'pass', rank: 'EMPEROR', lifetime: true },
 });

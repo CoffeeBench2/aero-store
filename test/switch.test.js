@@ -24,3 +24,9 @@ test('a 90-day pass on the same rank adds days, everything else stays the same',
     assert.deepEqual(decide(a, b, true), decide(a, b));
   }
 });
+
+test('a lifetime rank never counts days: it starts now, or waits under a higher rank', () => {
+  assert.deepEqual(decide(null, 'CAPTAIN', 'lifetime'), { state: 'new', needsCancel: false });
+  for (const c of ['NAVIGATOR', 'CAPTAIN', 'UNKNOWN_HAS_RANK']) assert.deepEqual(decide(c, 'CAPTAIN', 'lifetime'), { state: 'lifetime', needsCancel: true });
+  assert.deepEqual(decide('EMPEROR', 'CAPTAIN', 'lifetime'), { state: 'lifetime-under', needsCancel: true });
+});
