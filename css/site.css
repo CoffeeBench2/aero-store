@@ -166,7 +166,6 @@ footer nav { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
   .door img { width: 84px; height: 84px; }
   .hero .over { position: static; background: var(--wood-dark); }
   .panel { padding: 16px; }
-  .top .logo span { display: none; }
 }
 
 /* ---------- creative layer ---------- */
@@ -202,7 +201,7 @@ footer nav { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
     var(--cream);
 }
 .card { background: var(--cream); transition: transform .15s ease, box-shadow .15s ease; }
-.card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 9px 0 var(--wood-dark); }
+@media (hover: hover) { .card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 9px 0 var(--wood-dark); } }
 .panel > h2::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 6px; background: var(--brass); border-radius: 2px; }
 
 /* beans per dollar as a Create fluid tank */
@@ -297,8 +296,8 @@ dialog.policy li { margin: 6px 0; }
 .plate { display: grid; justify-items: center; gap: 2px; padding: 3px 8px 4px; background: rgba(0, 0, 0, .45); font: 700 1.15rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; text-shadow: 2px 2px 0 #1a3a10; }
 .plate-title { font-size: 1.25rem; }
 .doom-view { position: relative; width: 320px; height: 320px; max-width: 100%; touch-action: pan-y; cursor: grab; }
-.doom-view .mc-model { position: absolute; inset: 0; width: 320px; height: 320px; margin: 0; }
-.doom-fx { position: absolute; inset: 0; width: 320px; height: 320px; pointer-events: none; image-rendering: pixelated; }
+.doom-view .mc-model { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.doom-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
 .doom-fx.front { z-index: 2; }
 .doom-view .mc-model { z-index: 1; }
 .doom-tile { image-rendering: pixelated; background: #0a0d08; }
@@ -311,10 +310,12 @@ dialog.policy li { margin: 6px 0; }
 @media (max-width: 700px) { .door .doom-head { width: 84px; height: 84px; } }
 
 /* "Limited time" tag on the DOOM tab: a little tooltip-style label, like the game's item tooltips */
-.limited-tag { position: absolute; top: -13px; right: 14px; z-index: 3; padding: 3px 9px 4px; font: 700 .78rem/1 ui-monospace, Consolas, monospace; letter-spacing: .03em; color: #d9ffcf; background: #100010e6; border: 2px solid #2d0a5c; outline: 2px solid #12170f; box-shadow: inset 0 0 0 1px #5aff3c55; white-space: nowrap; animation: tagpulse 2.4s ease-in-out infinite; }
-.limited-tag.inline { position: static; display: inline-block; vertical-align: middle; margin-left: 10px; font-size: .85rem; }
-@keyframes tagpulse { 50% { box-shadow: inset 0 0 0 1px #5aff3c, 0 0 10px #39ff1466; } }
-@media (prefers-reduced-motion: reduce) { .limited-tag { animation: none; } }
+.limited-tag { position: absolute; top: -13px; right: 14px; z-index: 3; padding: 3px 9px 4px; font: 700 .78rem/1 ui-monospace, Consolas, monospace; letter-spacing: .03em; color: #d9ffcf; background: #100010e6; border: 2px solid #2d0a5c; outline: 2px solid #12170f; box-shadow: inset 0 0 0 1px #5aff3c55; white-space: nowrap; }
+/* the pulse fades a ready-made glow, so the browser never repaints it */
+.limited-tag::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #5aff3c, 0 0 10px #39ff1466; opacity: 0; animation: tagpulse 2.4s ease-in-out infinite; }
+.limited-tag.inline { position: relative; top: auto; right: auto; display: inline-block; vertical-align: middle; margin-left: 10px; font-size: .85rem; }
+@keyframes tagpulse { 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .limited-tag::after { animation: none; } }
 
 /* in-game title plate (js/titles.js), the way the tab list shows it */
 .rank-plate { display: inline-flex; align-self: flex-start; margin: 0; padding: 2px 8px 3px; background: rgba(0, 0, 0, .62); border-radius: 2px; font: 700 .92rem/1.25 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; text-shadow: 2px 2px 0 #3f3f3f; white-space: pre; }
@@ -330,3 +331,69 @@ dialog.policy li { margin: 6px 0; }
 .cancel h4 { margin: 0 0 6px; color: var(--error); font-family: var(--head); font-size: 1.1rem; }
 button.pay { font-size: 1.05rem; padding: 11px 20px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .wrap { padding: 0 12px; overflow-x: clip; }      /* the DOOM dust reaches past the panel; keep it off the page width */
+  .top { padding: 10px 0; }
+  .top .logo img { width: 38px; height: 38px; }
+
+  /* the menu becomes a tab bar under your thumb */
+  .top nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; gap: 0; flex-wrap: nowrap;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: repeating-linear-gradient(180deg, #7a4a2a 0 22px, #5e3920 22px 24px);
+    border-top: 3px solid var(--wood-dark); box-shadow: 0 -4px 14px rgba(43, 29, 18, .35);
+  }
+  .top nav a { flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 4px 2px; border-radius: 0; font-size: .78rem; white-space: nowrap; }
+  .top nav a::before { content: ""; width: 24px; height: 24px; background: url("../img/tabs.png") 0 0 / 96px 24px no-repeat; image-rendering: pixelated; }
+  .top nav a:nth-child(2)::before { background-position: -24px 0; }
+  .top nav a:nth-child(3)::before { background-position: -48px 0; }
+  .top nav a:nth-child(4)::before { background-position: -72px 0; }
+  .top nav a[aria-current="page"] { background: rgba(0, 0, 0, .32); box-shadow: inset 0 3px 0 var(--brass-light); }
+  .top nav a.doom-link[aria-current="page"] { box-shadow: inset 0 3px 0 #5aff3c; }
+  /* the keyboard needs the room while you type */
+  body:has(input[type="text"]:focus) .top nav { display: none; }
+
+  .panel, .hero, .cards, .doors, .supporters { margin-bottom: 18px; }
+  .doors { gap: 14px; }
+  .doors .panel { margin: 0; }
+  .door { gap: 14px; }
+  .lead { font-size: 1.05rem; }
+  button { min-height: 46px; }
+  button.small { min-height: 40px; }
+  .linkish { min-height: 0; }
+
+  /* rank and bean cards: small picture on the left, details beside it */
+  .cards { gap: 14px; }
+  .card { margin: 0; display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; padding: 14px; align-content: start; }
+  .card .body { display: contents; }
+  .card img, .beans .card img { grid-column: 1; grid-row: 1 / span 4; width: 104px; aspect-ratio: 1; border: 2px solid var(--wood); border-radius: 4px; }
+  .card .body > * { grid-column: 2; }
+  .card .body > ul { grid-column: 1 / -1; margin-top: 8px; }
+  .card .body > button { grid-column: 1 / -1; margin-top: 8px; }
+  .card .rank-plate { justify-self: start; }
+  .card .price { margin: 0; line-height: 1.3; }
+  .card .gauge { flex-wrap: wrap; gap: 2px 10px; }
+  .card .tank { flex: 1 1 100%; }
+
+  /* the workshop shelf: swipe sideways */
+  .bench-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 10px; }
+  .bench-row { position: relative; }
+  .bench figure { flex: 0 0 82%; scroll-snap-align: center; }
+
+  /* DOOM */
+  .doom h1 { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .limited-tag.inline { margin-left: 0; }
+  .doom-preview .note { text-align: center; padding: 0 10px; }
+  .doom-buy label { flex-basis: 100%; }
+  .doom-buy button, button.pay { width: 100%; }
+
+  footer nav { gap: 4px 18px; }
+  footer nav a, footer nav .linkish { padding: 8px 0; }
+  dialog.policy { padding: 18px 18px 0; max-height: calc(100dvh - 32px); }
+  .policy-actions { position: sticky; bottom: 0; margin: 0 -18px; padding: 12px 18px 16px; background: var(--cream); border-top: 2px solid var(--wood); }
+  .policy-actions button { width: 100%; }
+}
+@media (max-width: 389px) { .doom-view { width: 270px; height: 270px; } }

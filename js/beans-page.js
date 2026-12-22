@@ -1,8 +1,8 @@
-import { loadPackages } from './tebex.js?v=41f31fb831';
-import { isValidName } from './validate.js?v=41f31fb831';
-import { el } from './dom.js?v=41f31fb831';
-import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=41f31fb831';
-import { TITLES_LIVE } from './config.js?v=41f31fb831';
+import { loadPackages } from './tebex.js?v=7670e25841';
+import { isValidName } from './validate.js?v=7670e25841';
+import { el } from './dom.js?v=7670e25841';
+import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=7670e25841';
+import { TITLES_LIVE } from './config.js?v=7670e25841';
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');
@@ -21,7 +21,7 @@ function gauge(p) {
 
 function card(p) {
   const buy = el('button', { type: 'button' }, `Buy ${fmt.format(p.beans)} beans`);
-  buy.addEventListener('click', () => {
+  buy.addEventListener('click', async () => {
     const name = $('who-name').value;
     const err = $('bean-error');
     if (!isValidName(name)) {
@@ -29,7 +29,8 @@ function card(p) {
       $('who-name').focus();
       return;
     }
-    goToCheckout(buy, err, name, p.id);
+    await goToCheckout(buy, err, name, p.id);
+    if (err.textContent) err.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   return el('article', { class: 'panel card' },
     el('img', { src: `img/beans-${p.beans}.webp`, alt: '', width: 560, height: 420, loading: 'lazy' }),

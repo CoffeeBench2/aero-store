@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f5384">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://gist.githubusercontent.com https://*.tebex.io data:; connect-src 'self' https://headless.tebex.io https://gist.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Coffee Beans | Coffee's Aero SMP store</title>
 <meta name="description" content="Coffee Bean packs for Coffee's Aero SMP. Spend them in game with /shop.">
 <link rel="icon" href="img/logo.webp" type="image/webp">
-<script src="js/frame.js?v=41f31fb831"></script>
-<link rel="stylesheet" href="css/site.css?v=41f31fb831">
-<script type="module" src="js/site.js?v=41f31fb831"></script>
-<script type="module" src="js/beans-page.js?v=41f31fb831"></script>
+<script src="js/frame.js?v=7670e25841"></script>
+<link rel="stylesheet" href="css/site.css?v=7670e25841">
+<script type="module" src="js/site.js?v=7670e25841"></script>
+<script type="module" src="js/beans-page.js?v=7670e25841"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -40,13 +41,13 @@
 <section class="panel who" aria-labelledby="who-h">
   <h2 id="who-h">Who's it for?</h2>
   <label>Minecraft name
-    <input type="text" id="who-name" autocomplete="username" spellcheck="false" maxlength="16" required>
+    <input type="text" id="who-name" autocomplete="username" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="done" maxlength="16" required>
   </label>
   <p class="note">Premium Minecraft accounts only. Use the exact name you play with.</p>
+  <p id="bean-error" class="error" role="alert"></p>
 </section>
 
 <div id="bean-cards" class="cards beans" aria-live="polite"><p class="panel">Loading packs...</p></div>
-<p id="bean-error" class="error" role="alert"></p>
 
 <section class="panel" aria-labelledby="spend-h">
   <h2 id="spend-h">What you can get with them</h2>

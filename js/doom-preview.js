@@ -5,7 +5,8 @@
 //   Core  cosmetics/ParticleFx "aura:doom": rune ring of 6 dust points (0.75 out, turning at 0.06 rad/tick),
 //         rising green flame (35%), two motes orbiting at hand height every 2nd tick, the odd happy-villager spark
 //   vanilla DustParticle / Particle maths for how each dust moves, grows in, shrinks and dies (20 ticks a second)
-import { createModelView } from './model3d.js?v=41f31fb831';
+import { createModelView } from './model3d.js?v=7670e25841';
+import { STAR, rgb, reserve, dustShade, blit } from './dust.js?v=7670e25841';
 
 const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
 const CYCLE_MS = 3000;
@@ -33,28 +34,36 @@ export function frame(stops, length, nowMs) {
 }
 
 function paint(el, text, now) {
-  const cols = frame(DOOM_STOPS, text.length, now);
   if (el.childElementCount !== text.length || el.dataset.text !== text) {
     // U+FE0E asks for the plain text glyph, so the skull is coloured by the gradient like in game, not a colour emoji
     el.replaceChildren(...[...text].map((ch) => { const s = document.createElement('span'); s.textContent = ch === '☠' ? '☠︎' : ch; return s; }));
     el.dataset.text = text;
   }
+  const cols = frame(DOOM_STOPS, text.length, now);
   [...el.children].forEach((s, i) => { s.style.color = `#${cols[i].toString(16).padStart(6, '0')}`; });
 }
 
 // ---- vanilla particles, in 3D ----
 const rand = Math.random;
+const SHADES = 8, FADE = 10;
+const GREEN = 0x39ff14, DARK = 0x0b6e0b, LIME = 0xa8ff60, BLACK = 0x050805;
+const dustRows = new Map([GREEN, DARK, LIME, BLACK].map((c) => [c, reserve(SHADES, () => dustShade(rgb(c)))]));
+const glintRow = reserve(1, () => [95, 255, 95]);
+// green -> black in FADE steps, a few shades of each
+const fadeRow = (() => {
+  const from = Array.from({ length: SHADES }, () => dustShade(rgb(GREEN))), to = rgb(BLACK);
+  return reserve(SHADES * FADE, (n) => from[Math.floor(n / FADE)].map((c, i) => c + (to[i] - c) * ((n % FADE) / (FADE - 1))));
+})();
 class Dust {
-  constructor(x, y, z, xa, ya, za, rgb, scale) {
+  constructor(x, y, z, xa, ya, za, colour, scale) {
     this.x = this.xo = x; this.y = this.yo = y; this.z = this.zo = z;
     let xd = xa + (rand() * 2 - 1) * 0.4, yd = ya + (rand() * 2 - 1) * 0.4, zd = za + (rand() * 2 - 1) * 0.4;
     const f = (rand() + rand() + 1) * 0.15, d = Math.hypot(xd, yd, zd) || 1;
     this.xd = (xd / d) * f * 0.4 * 0.1; this.yd = ((yd / d) * f * 0.4 + 0.1) * 0.1; this.zd = (zd / d) * f * 0.4 * 0.1;
-    const k = rand() * 0.4 + 0.6;
-    this.rgb = [(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255].map((c) => Math.round((rand() * 0.2 + 0.8) * c * k));
+    this.base = dustRows.get(colour) + Math.floor(rand() * SHADES);
     this.quad = 0.1 * (rand() * 0.5 + 0.5) * 2 * 0.75 * scale;
     this.life = Math.max(1, Math.floor(Math.floor(8 / (rand() * 0.8 + 0.2)) * scale));
-    this.age = 0; this.friction = 0.96; this.spark = false;
+    this.age = 0; this.friction = 0.96;
   }
   tick() {
     this.xo = this.x; this.yo = this.y; this.zo = this.z;
@@ -65,68 +74,48 @@ class Dust {
   }
   size(pt) { return this.quad * Math.min(1, Math.max(0, ((this.age + pt) / this.life) * 32)); }
   frame() { return 7 - Math.min(7, Math.floor((this.age * 7) / this.life)); }   // dust: generic_7 -> generic_0
-  colour() { return this.rgb; }
+  row() { return this.base; }
 }
 // vanilla dust_color_transition: the colour slides from one to the other over the particle's life
 class FadeDust extends Dust {
-  constructor(x, y, z, from, to, scale) {
-    super(x, y, z, 0, 0, 0, from, scale);
-    this.to = [(to >> 16) & 255, (to >> 8) & 255, to & 255];
+  constructor(x, y, z, scale) {
+    super(x, y, z, 0, 0, 0, GREEN, scale);
+    this.base = fadeRow + Math.floor(rand() * SHADES) * FADE;
   }
-  colour(pt) {
-    const f = Math.min(1, (this.age + pt) / this.life);
-    return this.rgb.map((c, i) => Math.round(c + (this.to[i] - c) * f));
-  }
+  row(pt) { return this.base + Math.round(Math.min(1, (this.age + pt) / this.life) * (FADE - 1)); }
 }
 class Spark extends Dust {          // happy_villager: a green glint that drifts up and fades
   constructor(x, y, z) {
-    super(x, y, z, 0, 0.02, 0, 0x5fff5f, 1);
+    super(x, y, z, 0, 0.02, 0, GREEN, 1);
     this.xd = 0; this.zd = 0; this.yd = 0.02; this.friction = 1;
     this.quad = 0.1 * (rand() * 0.5 + 0.5) * 2; this.life = 20 + Math.floor(rand() * 20);
-    this.rgb = [95, 255, 95]; this.spark = true;
+    this.base = glintRow;
   }
   size() { return this.quad; }
-  frame() { return 7; }
+  frame() { return STAR; }
 }
-
-// generic_0..7 sprites (white, tinted per particle)
-const SPRITES = Array.from({ length: 8 }, (_, i) => {
-  const c = document.createElement('canvas'); c.width = c.height = 8;
-  const g = c.getContext('2d'); const r = 0.5 + i * 0.5;
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const d = Math.hypot(x + 0.5 - 4, y + 0.5 - 4);
-    if (d <= r) { g.fillStyle = d > r - 1 && i > 1 ? '#c8c8c8' : '#fff'; g.fillRect(x, y, 1, 1); }
-  }
-  return c;
-});
-const STAR = (() => {                 // a small plus-shaped glint for the villager spark
-  const c = document.createElement('canvas'); c.width = c.height = 8;
-  const g = c.getContext('2d'); g.fillStyle = '#fff';
-  g.fillRect(3, 1, 2, 6); g.fillRect(1, 3, 6, 2);
-  return c;
-})();
 
 // ---- Core ParticleFx "aura:doom", one game tick (density 1, third person) ----
 function auraTick(t, parts) {
   const spin = t * 0.06;
   if (rand() < 0.8) {
     const k = t % 6, a = spin + k * (Math.PI / 3);
-    parts.push(new Dust(Math.cos(a) * 0.75, 0.05, Math.sin(a) * 0.75, 0, 0, 0, k % 2 === 0 ? 0x39ff14 : 0x0b6e0b, 0.7));
+    parts.push(new Dust(Math.cos(a) * 0.75, 0.05, Math.sin(a) * 0.75, 0, 0, 0, k % 2 === 0 ? GREEN : DARK, 0.7));
   }
   if (rand() < 0.35) {
     const a = rand() * Math.PI * 2, rr = 0.35 + rand() * 0.25;
-    parts.push(new Dust(Math.cos(a) * rr, 0.1 + rand() * 0.4, Math.sin(a) * rr, 0, 0.04, 0, rand() < 0.5 ? 0xa8ff60 : 0x39ff14, 0.5));
+    parts.push(new Dust(Math.cos(a) * rr, 0.1 + rand() * 0.4, Math.sin(a) * rr, 0, 0.04, 0, rand() < 0.5 ? LIME : GREEN, 0.5));
   }
   if (t % 2 === 0) {
     for (let i = 0; i < 2; i++) {
       const a = -spin * 2 + i * Math.PI;
-      parts.push(new Dust(Math.cos(a) * 0.55, H * 0.55, Math.sin(a) * 0.55, 0, 0, 0, 0x39ff14, 0.55));
+      parts.push(new Dust(Math.cos(a) * 0.55, H * 0.55, Math.sin(a) * 0.55, 0, 0, 0, GREEN, 0.55));
     }
   }
   if (rand() < 0.02) parts.push(new Spark((rand() - 0.5) * 0.8, H * 0.6, (rand() - 0.5) * 0.8));
   // trail:doom (auth CosmeticCatalog): dust fading green -> black, 3 every 3 ticks, spread 0.2, at the heels
   if (t % 3 === 0) {
-    for (let i = 0; i < 3; i++) parts.push(new FadeDust((rand() - 0.5) * 0.4, 0.1 + rand() * 0.1, (rand() - 0.5) * 0.4, 0x39ff14, 0x050805, 1.0));
+    for (let i = 0; i < 3; i++) parts.push(new FadeDust((rand() - 0.5) * 0.4, 0.1 + rand() * 0.1, (rand() - 0.5) * 0.4, 1.0));
   }
 }
 
@@ -144,17 +133,21 @@ export async function startDoomPreview(root) {
   stage.addEventListener('pointermove', (e) => { if (dragging === null) return; yaw += (e.clientX - dragging) * 0.6; dragging = e.clientX; lastInput = performance.now(); });
   stage.addEventListener('pointerup', () => { dragging = null; });
 
+  // keep the size the model was built at, so turning a phone sideways can't pull model and dust apart
+  stage.parentElement.style.width = stage.parentElement.style.height = `${view.size}px`;
   const dpr = Math.min(2, devicePixelRatio || 1);
   for (const c of [back, front]) { c.width = view.size * dpr; c.height = view.size * dpr; }
   const ctxs = [back.getContext('2d'), front.getContext('2d')];
-  const tint = document.createElement('canvas'); tint.width = tint.height = 8;
-  const tc = tint.getContext('2d');
 
+  let painted = -1e9;
   const draw = (now) => {
     const m = view.matrix(yaw, pitch, 0);
     view.apply(m);
-    paint(title, '☠ DOOM', now);                // Titles DOOM text, 6 characters like the server
-    paint(nameEl, (input && input.value.trim()) || 'Doombringer', now);
+    if (now - painted >= TICK_MS) {              // the plate's colours change once a game tick, not every frame
+      painted = now;
+      paint(title, '☠ DOOM', now);              // Titles DOOM text, 6 characters like the server
+      paint(nameEl, (input && input.value.trim()) || 'Doombringer', now);
+    }
     const pt = acc / TICK_MS;
     for (const c of ctxs) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, view.size, view.size); c.imageSmoothingEnabled = false; }
     for (const p of parts) {
@@ -164,14 +157,7 @@ export async function startDoomPreview(root) {
       const sz = m[2] * ux + m[6] * uy + m[10] * uz + m[14];
       const px = p.size(pt) * 2 * 16 * view.U * G;
       if (px < 0.5) continue;
-      tc.globalCompositeOperation = 'copy';
-      tc.drawImage(p.spark ? STAR : SPRITES[p.frame()], 0, 0);
-      tc.globalCompositeOperation = 'multiply';
-      tc.fillStyle = `rgb(${p.colour(pt).join(',')})`;
-      tc.fillRect(0, 0, 8, 8);
-      tc.globalCompositeOperation = 'destination-in';
-      tc.drawImage(p.spark ? STAR : SPRITES[p.frame()], 0, 0);
-      ctxs[sz >= 0 ? 1 : 0].drawImage(tint, view.size / 2 + sx - px / 2, view.size / 2 + sy - px / 2, px, px);
+      blit(ctxs[sz >= 0 ? 1 : 0], p.row(pt), p.frame(), view.size / 2 + sx, view.size / 2 + sy, px);
     }
   };
 
@@ -179,14 +165,15 @@ export async function startDoomPreview(root) {
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(root);
   const loop = (now) => {
-    acc += prev ? Math.min(250, now - prev) : 0;
+    const dt = prev ? Math.min(250, now - prev) : 0;
+    acc += dt;
     prev = now;
     while (acc >= TICK_MS) {
       if (visible) { auraTick(t++, parts); parts = parts.filter((p) => p.tick()); }
       acc -= TICK_MS;
     }
     if (visible) {
-      if (dragging === null && now - lastInput > 2500) yaw += 0.25;     // slow turntable when nobody is dragging
+      if (dragging === null && now - lastInput > 2500) yaw += dt * 0.015;     // slow turntable when nobody is dragging
       draw(now);
     }
     requestAnimationFrame(loop);
@@ -195,7 +182,7 @@ export async function startDoomPreview(root) {
 }
 
 // ---- ambient DOOM magic around a panel or tile: green, dark green and black dust rising off its edges ----
-const MAGIC = [[0x39ff14, 0.45], [0x0b6e0b, 0.35], [0x050805, 0.2]];
+const MAGIC = [[GREEN, 0.45], [DARK, 0.35], [BLACK, 0.2]];
 const pickMagic = () => { let r = rand(); for (const [c, w] of MAGIC) { if ((r -= w) <= 0) return c; } return MAGIC[0][0]; };
 
 /** Adds a canvas behind host's content and lets DOOM magic rise around it. perTick ~ how thick the aura is. */
@@ -208,13 +195,10 @@ export function ambientAura(host, perTick = 3) {
   c.setAttribute('aria-hidden', 'true');
   host.prepend(c);
   const ctx = c.getContext('2d');
-  const tint = document.createElement('canvas'); tint.width = tint.height = 8;
-  const tc = tint.getContext('2d');
-  let parts = [], acc = 0, prev = 0, visible = true, W = 0, Hh = 0, dpr = 1;
+  let parts = [], acc = 0, prev = 0, visible = true, W = 0, Hh = 0;
   const size = () => {
-    dpr = Math.min(2, devicePixelRatio || 1);
-    W = host.clientWidth + PAD * 2; Hh = host.clientHeight + PAD * 2;
-    c.width = W * dpr; c.height = Hh * dpr;
+    // one canvas pixel per CSS pixel: this canvas is as big as the panel, and the dust is chunky pixels anyway
+    c.width = W = host.clientWidth + PAD * 2; c.height = Hh = host.clientHeight + PAD * 2;
   };
   size();
   new ResizeObserver(size).observe(host);
@@ -234,26 +218,22 @@ export function ambientAura(host, perTick = 3) {
     if (rand() < 0.05) parts.push(new Spark((PAD + rand() * (W - PAD * 2)) / PX, -(PAD + rand() * (Hh - PAD * 2)) / PX, 0));
   };
   const loop = (now) => {
+    requestAnimationFrame(loop);
+    if (now - prev < 30) return;                      // slow drifting dust: 30 frames a second is plenty
     acc += prev ? Math.min(250, now - prev) : 0;
     prev = now;
     while (acc >= TICK_MS) { if (visible) { spawn(); parts = parts.filter((p) => p.tick()); } acc -= TICK_MS; }
     if (visible) {
       const pt = acc / TICK_MS;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, Hh);
       ctx.imageSmoothingEnabled = false;
       for (const p of parts) {
         const px = p.size(pt) * 2 * PX;
         if (px < 0.5) continue;
         const x = (p.xo + (p.x - p.xo) * pt) * PX, y = -(p.yo + (p.y - p.yo) * pt) * PX;
-        const img = p.spark ? STAR : SPRITES[p.frame()];
-        tc.globalCompositeOperation = 'copy'; tc.drawImage(img, 0, 0);
-        tc.globalCompositeOperation = 'multiply'; tc.fillStyle = `rgb(${p.rgb.join(',')})`; tc.fillRect(0, 0, 8, 8);
-        tc.globalCompositeOperation = 'destination-in'; tc.drawImage(img, 0, 0);
-        ctx.drawImage(tint, x - px / 2, y - px / 2, px, px);
+        blit(ctx, p.row(pt), p.frame(), x, y, px);
       }
     }
-    requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }

@@ -1,7 +1,7 @@
 // This month's server bill as a Create fluid tank filling with coffee. Falls back to the published picture.
-import { el } from './dom.js?v=41f31fb831';
-import { BILL_JSON } from './config.js?v=41f31fb831';
-import { parseBill } from './validate.js?v=41f31fb831';
+import { el } from './dom.js?v=7670e25841';
+import { BILL_JSON } from './config.js?v=7670e25841';
+import { parseBill } from './validate.js?v=7670e25841';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const usd = (n) => '$' + n.toFixed(2).replace(/\.00$/, '');

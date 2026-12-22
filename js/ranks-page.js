@@ -1,10 +1,10 @@
-import { loadPackages } from './tebex.js?v=41f31fb831';
-import { isValidName } from './validate.js?v=41f31fb831';
-import { decide, RANK_ORDER } from './switch.js?v=41f31fb831';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=41f31fb831';
-import { el } from './dom.js?v=41f31fb831';
-import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=41f31fb831';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=41f31fb831';
+import { loadPackages } from './tebex.js?v=7670e25841';
+import { isValidName } from './validate.js?v=7670e25841';
+import { decide, RANK_ORDER } from './switch.js?v=7670e25841';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=7670e25841';
+import { el } from './dom.js?v=7670e25841';
+import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=7670e25841';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=7670e25841';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
@@ -91,7 +91,7 @@ function openPanel(pack) {
   document.querySelectorAll('.card.chosen').forEach((c) => c.classList.remove('chosen'));
   document.querySelector(`.card[data-rank="${pack.rank}"]`)?.classList.add('chosen');
   const box = $('checkout');
-  const input = el('input', { type: 'text', id: 'buy-name', autocomplete: 'username', spellcheck: 'false', maxlength: '16' });
+  const input = el('input', { type: 'text', id: 'buy-name', autocomplete: 'username', spellcheck: 'false', autocapitalize: 'none', autocorrect: 'off', enterkeyhint: 'done', maxlength: '16' });
   input.value = state.name;
   const stepTwo = el('div'), stepThree = el('div');
   input.addEventListener('input', () => {
