@@ -31,7 +31,7 @@ test('supporters.json: names + png data faces only', () => {
 import { parseBill } from '../js/validate.js';
 test('server-bill.json is checked before drawing', () => {
   assert.deepEqual(parseBill({ month: '2026-12', current: '77.23', target: '100.00', currency: 'USD', percent: 77 }),
-    { month: 12, current: 77.23, target: 100, currency: 'USD', percent: 77 });
+    { year: 2026, month: 12, current: 77.23, target: 100, currency: 'USD', percent: 77 });
   assert.equal(parseBill({ month: '2026-12', current: '150', target: '100', currency: 'USD' }).percent, 100);
   for (const bad of [null, {}, { month: '2026-13', current: '1', target: '2', currency: 'USD' },
     { month: '2026-12', current: '<b>', target: '2', currency: 'USD' }, { month: '2026-12', current: '1', target: '0', currency: 'USD' },
@@ -46,4 +46,14 @@ test('DOOM countdown text', async () => {
   assert.equal(timeLeft(end - 86400000 - 1), '1 day left');
   assert.equal(timeLeft(end - 5 * 3600000 - 1), '5 hours left');
   assert.equal(timeLeft(end + 1), 'ending now');
+});
+
+test('the month-end call shows only in the last ten days of the month being paid', async () => {
+  const { daysLeft } = await import('../js/bill.js');
+  const dec = { year: 2026, month: 12 };
+  assert.equal(daysLeft(dec, Date.UTC(2026, 11, 21, 12)), 0);
+  assert.equal(daysLeft(dec, Date.UTC(2026, 11, 22, 12)), 10);
+  assert.equal(daysLeft(dec, Date.UTC(2026, 11, 31, 23)), 1);
+  assert.equal(daysLeft(dec, Date.UTC(2027, 0, 1, 1)), 0);
+  assert.equal(daysLeft({ year: 2027, month: 2 }, Date.UTC(2027, 1, 28, 1)), 1);
 });

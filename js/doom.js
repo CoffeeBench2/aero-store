@@ -1,11 +1,11 @@
 // The limited DOOM pack: a tab (home tile + menu link) and its own page, doom.html.
 // Shown only while Tebex sells package 7896960, or for the owner with ?preview=doom (buying switched off).
-import { isValidName } from './validate.js?v=5b9a31c409';
-import { money, livePackages, goToCheckout } from './shared.js?v=5b9a31c409';
-import { startDoomPreview, ambientAura } from './doom-preview.js?v=5b9a31c409';
+import { isValidName } from './validate.js?v=febacfaafb';
+import { money, livePackages, goToCheckout } from './shared.js?v=febacfaafb';
+import { startDoomPreview, ambientAura } from './doom-preview.js?v=febacfaafb';
 import { animateLogo } from './doom-logo.js?v=0';
-import { timeLeft } from './limited.js?v=5b9a31c409';
-import { mountModel } from './model3d.js?v=5b9a31c409';
+import { timeLeft } from './limited.js?v=febacfaafb';
+import { mountModel } from './model3d.js?v=febacfaafb';
 
 export function previews() {
   const p = new URLSearchParams(location.search).get('preview') || '';

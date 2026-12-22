@@ -104,6 +104,8 @@ img { max-width: 100%; height: auto; display: block; }
 .tank-frame.full .fluid { box-shadow: inset 0 0 18px #ffd27a; }
 .tank-plate { margin: 12px 0 0; font-size: 1.05rem; }
 .tank-plate strong { font-family: var(--head); }
+.last-call { margin: 14px 0 0; padding: 10px 14px; border-left: 4px solid #b4472e; background: #f6e2d0; border-radius: 0 4px 4px 0; }
+.bill-tank h3 { margin: 28px 0 4px; }
 @media (prefers-reduced-motion: reduce) { .fluid { transition: none; } .surface, .bubble, .shine { animation: none; } .bubble { display: none; } }
 
 /* buttons + inputs */
