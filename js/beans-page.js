@@ -1,8 +1,8 @@
-import { loadPackages } from './tebex.js?v=c4565589ce';
-import { isValidName } from './validate.js?v=c4565589ce';
-import { el } from './dom.js?v=c4565589ce';
-import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=c4565589ce';
-import { TITLES_LIVE } from './config.js?v=c4565589ce';
+import { loadPackages } from './tebex.js?v=5c984f7991';
+import { isValidName } from './validate.js?v=5c984f7991';
+import { el } from './dom.js?v=5c984f7991';
+import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=5c984f7991';
+import { TITLES_LIVE } from './config.js?v=5c984f7991';
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');

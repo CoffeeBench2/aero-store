@@ -22,20 +22,24 @@ export function at(stops, m) {
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
+/** The colour u cycles in: through the stops and back, no seam. */
+function sweep(stops, u) {
+  u -= Math.floor(u);
+  return at(stops, u < 0.5 ? u * 2 : (1 - u) * 2);
+}
+
 /** Titles.frame(Title, now): one colour per character of "SYMBOL WORD". */
 export function frame(t, nowMs) {
   const text = titleText(t), n = text.length;
   const phase = (((nowMs % CYCLE_MS) + CYCLE_MS) % CYCLE_MS) / CYCLE_MS;
   const out = [];
   if (t.emperor) {
-    const flip = phase < 0.5 ? 0 : 1;
-    for (let i = 0; i < n; i++) out.push(i < 2 ? 0xffffff : t.stops[(i + flip) % 2]);
+    // neighbours are half a cycle apart: one fades to red while the next fades to white
+    for (let i = 0; i < n; i++) out.push(i < 2 ? 0xffffff : sweep(t.stops, (i % 2) * 0.5 + phase));
     return out;
   }
   for (let i = 0; i < n; i++) {
-    let u = (i / Math.max(1, n - 1)) * 0.6 + phase;     // 60% of the gradient visible at once
-    u -= Math.floor(u);
-    out.push(at(t.stops, u < 0.5 ? u * 2 : (1 - u) * 2));   // mirrored, no seam
+    out.push(sweep(t.stops, (i / Math.max(1, n - 1)) * 0.6 + phase));     // 60% of the gradient visible at once
   }
   return out;
 }

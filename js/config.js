@@ -9,6 +9,8 @@ export const BILL_JSON = 'https://gist.githubusercontent.com/CoffeeBench2/f28a35
 // Until then the site must not advertise the animated titles or the forever Beans titles (early subscribers keep
 // their price for good).
 export const TITLES_LIVE = true;
+// Minecraft snowfall behind the pages. Set to false when winter is over.
+export const SNOW = true;
 export const MANAGE_SUBS_URL = 'https://checkout.tebex.io/payment-history';
 export const PACKAGES = Object.freeze({
   7769907: { kind: 'rank', rank: 'DECKHAND' }, 7769910: { kind: 'rank', rank: 'NAVIGATOR' },

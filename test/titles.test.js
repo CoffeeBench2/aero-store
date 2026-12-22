@@ -16,10 +16,11 @@ test('Admiral slides a mirrored gradient over 3 s', () => {
   assert.notDeepEqual(frame(TITLES.ADMIRAL, 750), a);
 });
 
-test('Emperor alternates white/red per letter and swaps each half cycle', () => {
-  const e0 = frame(TITLES.EMPEROR, 0), e1 = frame(TITLES.EMPEROR, 1600);
+test('Emperor alternates white/red per letter and fades to the swap in half a cycle', () => {
+  const e0 = frame(TITLES.EMPEROR, 0), e1 = frame(TITLES.EMPEROR, 1500);
   assert.deepEqual(e0.slice(0, 2), [0xffffff, 0xffffff]);   // symbol + space stay white
   assert.equal(e0[2], 0xffffff); assert.equal(e0[3], 0xff5555);
+  assert.equal(frame(TITLES.EMPEROR, 750)[2], 0xffaaaa);    // halfway
   assert.equal(e1[2], 0xff5555); assert.equal(e1[3], 0xffffff);
 });
 
