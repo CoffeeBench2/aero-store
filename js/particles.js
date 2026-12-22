@@ -3,7 +3,7 @@
 // Moving the mouse leaves our Spilled Beans trail (coffee dust, 2 per tick); clicking makes a poof.
 // Sprites follow the game's generic_0..7 sequence (a dot growing to a full blob), drawn here pixel by pixel.
 
-import { rgb, reserve, dustShade, blit } from './dust.js?v=5c984f7991';
+import { rgb, reserve, dustShade, blit } from './dust.js?v=bad65f06b2';
 
 const TICK_MS = 50;
 const BLOCK = 56;                    // screen pixels per block

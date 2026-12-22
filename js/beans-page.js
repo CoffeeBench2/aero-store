@@ -1,8 +1,8 @@
-import { loadPackages } from './tebex.js?v=5c984f7991';
-import { isValidName } from './validate.js?v=5c984f7991';
-import { el } from './dom.js?v=5c984f7991';
-import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=5c984f7991';
-import { TITLES_LIVE } from './config.js?v=5c984f7991';
+import { loadPackages } from './tebex.js?v=bad65f06b2';
+import { isValidName } from './validate.js?v=bad65f06b2';
+import { el } from './dom.js?v=bad65f06b2';
+import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=bad65f06b2';
+import { TITLES_LIVE } from './config.js?v=bad65f06b2';
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');
@@ -44,8 +44,8 @@ function card(p) {
 function spend(groups) {
   $('spend').replaceChildren(...groups.map((g) => el('div', {},
     el('h3', {}, g.kind),
-    el('p', {}, `${g.what} ${fmt.format(g.from)} to ${fmt.format(g.to)} beans.`),
-    el('p', { class: 'note' }, `Like ${g.examples.join(', ')}.`))));
+    el('p', {}, `${g.what} ${g.from === g.to ? fmt.format(g.from) : `${fmt.format(g.from)} to ${fmt.format(g.to)}`} beans.`),
+    g.examples.length ? el('p', { class: 'note' }, `Like ${g.examples.join(', ')}.`) : '')));
 }
 
 async function init() {

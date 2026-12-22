@@ -1,21 +1,21 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=5c984f7991';
-import { SUPPORTERS_URL, SNOW } from './config.js?v=5c984f7991';
-import { parseSupporters } from './validate.js?v=5c984f7991';
-import { startParticles } from './particles.js?v=5c984f7991';
-import { startSnow } from './snow.js?v=5c984f7991';
-import { showBill } from './bill.js?v=5c984f7991';
-import { showDoom, previews } from './doom.js?v=5c984f7991';
+import { el } from './dom.js?v=bad65f06b2';
+import { SUPPORTERS_URL, SNOW } from './config.js?v=bad65f06b2';
+import { parseSupporters } from './validate.js?v=bad65f06b2';
+import { startParticles } from './particles.js?v=bad65f06b2';
+import { startSnow } from './snow.js?v=bad65f06b2';
+import { showBill } from './bill.js?v=bad65f06b2';
+import { showDoom, previews } from './doom.js?v=bad65f06b2';
 
 const POLICY_KEY = 'aero-store-policy';
-const POLICY_VERSION = '2';
+const POLICY_VERSION = '3';
 
 function policyDialog() {
   const ok = el('button', { type: 'button', autofocus: true }, 'Got it');
   const d = el('dialog', { class: 'policy', 'aria-labelledby': 'policy-h' },
     el('h2', { id: 'policy-h' }, 'Before you buy'),
     el('ul', {},
-      el('li', {}, 'Everything here is cosmetic. Nothing you buy makes you stronger in game.'),
+      el('li', {}, 'Ranks and packs are cosmetic. Coffee Beans buy cosmetics and extra land claims. Nothing here makes you hit harder.'),
       el('li', {}, "The store is for premium (paid) Minecraft accounts only. Offline accounts can't buy here."),
       el('li', {}, 'Ranks are monthly subscriptions. They renew every month until you cancel on Tebex. After you cancel you keep the rank until the month you paid for runs out.'),
       el('li', {}, "Changing rank? Cancel the old one yourself. Tebex won't do it for you, and you'd pay for both."),
