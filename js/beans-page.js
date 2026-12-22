@@ -1,8 +1,7 @@
-import { loadPackages } from './tebex.js?v=bad65f06b2';
-import { isValidName } from './validate.js?v=bad65f06b2';
-import { el } from './dom.js?v=bad65f06b2';
-import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=bad65f06b2';
-import { TITLES_LIVE } from './config.js?v=bad65f06b2';
+import { isValidName } from './validate.js?v=e2f797b8ef';
+import { el } from './dom.js?v=e2f797b8ef';
+import { money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=e2f797b8ef';
+import { TITLES_LIVE } from './config.js?v=e2f797b8ef';
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');
@@ -52,7 +51,7 @@ async function init() {
   loadPerks().then((p) => spend((Array.isArray(p.beansBuy) ? p.beansBuy : []).filter((g) => TITLES_LIVE || g.kind !== 'Rank titles'))).catch(() => {});
   const cards = $('bean-cards');
   try {
-    const packs = (await loadPackages(fetch.bind(window))).filter((p) => p.kind === 'beans').sort((a, b) => a.beans - b.beans);
+    const packs = (await livePackages()).filter((p) => p.kind === 'beans').sort((a, b) => a.beans - b.beans);
     if (!packs.length) throw new Error('no packs');
     bestRate = Math.max(...packs.map((p) => p.beans / p.price));
     cards.replaceChildren(...packs.map(card));

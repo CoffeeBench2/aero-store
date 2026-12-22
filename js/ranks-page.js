@@ -1,16 +1,17 @@
-import { loadPackages } from './tebex.js?v=bad65f06b2';
-import { isValidName } from './validate.js?v=bad65f06b2';
-import { decide, RANK_ORDER } from './switch.js?v=bad65f06b2';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=bad65f06b2';
-import { el } from './dom.js?v=bad65f06b2';
-import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=bad65f06b2';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=bad65f06b2';
+import { isValidName } from './validate.js?v=e2f797b8ef';
+import { decide, RANK_ORDER } from './switch.js?v=e2f797b8ef';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=e2f797b8ef';
+import { el } from './dom.js?v=e2f797b8ef';
+import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=e2f797b8ef';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=e2f797b8ef';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
 // current: undefined = not answered, null = no rank, a RANK, or 'UNKNOWN_HAS_RANK'
-const state = { pack: null, name: '', current: undefined };
+// pass: the one-off pass of the same rank when the player picked that instead of monthly, else null
+const state = { pack: null, pass: null, name: '', current: undefined };
+const passes = new Map();    // rank -> pass package, only while Tebex sells it
 
 // ---- the in-game title plate on each card (Admiral and Emperor animate like the server) ----
 const animated = [];
@@ -36,9 +37,10 @@ function animatePlates() {
 function explain(s, rank) {
   const cur = RANK_NAMES[state.current], r = RANK_NAMES[rank], who = state.name.trim();
   switch (s) {
-    case 'new': return `${r} goes on ${who} as soon as Tebex confirms the payment.`;
-    case 'same': return `${who} already has ${r}. It renews on its own, so there's nothing to buy here.`;
-    case 'upgrade': return `${r} starts straight away. What's left of your ${cur} month gets turned into ${r} days, worked out by price.`;
+    case 'new': return `${r} goes on ${who} as soon as Tebex confirms the payment.${state.pass ? ` It lasts ${state.pass.days} days and doesn't renew.` : ''}`;
+    case 'same': return `${who} already has ${r}. A monthly rank renews on its own, so there's nothing to buy here.`;
+    case 'extend': return `${state.pass.days} days get added to the end of the ${r} time ${who} has left.`;
+    case 'upgrade': return `${r} starts straight away. What's left of your ${cur} time gets turned into ${r} days, worked out by price.`;
     case 'downgrade': return `You keep ${cur} until it runs out, then ${r} takes over.`;
     default: return `If ${r} is higher than your current rank it starts now and your leftover days carry over. If it's lower, it starts when your current rank ends.`;
   }
@@ -63,31 +65,43 @@ function renderSteps(stepTwo, stepThree) {
     el('div', { class: 'ask' }, pick(null, 'None'), ...RANK_ORDER.map((r) => pick(r, RANK_NAMES[r])), pick('UNKNOWN_HAS_RANK', 'Not sure'))));
   if (state.current === undefined) return;
 
-  const pack = state.pack;
-  const d = decide(state.current, pack.rank);
+  const pass = passes.get(state.pack.rank);
+  if (pass) {
+    const way = (value, label) => {
+      const b = el('button', { type: 'button', class: 'plain', 'aria-pressed': String(state.pass === value) }, label);
+      b.addEventListener('click', () => { state.pass = value; renderSteps(stepTwo, stepThree); });
+      return b;
+    };
+    stepThree.append(step(3, 'Monthly or once?',
+      el('div', { class: 'ask' }, way(null, `${money(state.pack)} a month`), way(pass, `${money(pass)} once for ${pass.days} days`))));
+  }
+  const pack = state.pass || state.pack;
+  const d = decide(state.current, pack.rank, Boolean(state.pass));
   const body = [el('p', {}, explain(d.state, pack.rank))];
   if (d.state !== 'same') {
     const buy = el('button', { type: 'button', class: 'pay' }, `Pay ${money(pack)} on Tebex`);
     const err = el('p', { class: 'error', role: 'alert' });
     if (d.needsCancel) {
       const old = state.current === 'UNKNOWN_HAS_RANK' ? 'your current rank' : `your ${RANK_NAMES[state.current]} subscription`;
+      const both = state.pass ? `If it still renews, you pay for it every month on top of these ${pack.days} days.` : 'If you leave it running, you pay for both ranks every month.';
       const tick = el('input', { type: 'checkbox', id: 'cancel-tick' });
       buy.disabled = true;
       tick.addEventListener('change', () => { buy.disabled = !tick.checked; });
       body.push(el('div', { class: 'cancel' },
         el('h4', {}, 'Cancel your old rank'),
-        el('p', {}, `Tebex doesn't cancel ${old} for you. If you leave it running, you pay for both ranks every month.`),
+        el('p', {}, `Tebex doesn't cancel ${old} for you. ${both}`),
         el('a', { href: MANAGE_SUBS_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open your Tebex payments'),
-        el('label', { for: 'cancel-tick' }, tick, el('span', {}, "I've cancelled my old rank, or I'll cancel it before it renews."))));
+        el('label', { for: 'cancel-tick' }, tick, el('span', {}, "My old rank doesn't renew any more, or I'll cancel it before it does."))));
     }
     buy.addEventListener('click', () => goToCheckout(buy, err, state.name.trim(), pack.id));
     body.push(buy, err);
   }
-  stepThree.append(step(3, d.state === 'same' ? 'Nothing to pay' : 'Pay', ...body));
+  stepThree.append(step(pass ? 4 : 3, d.state === 'same' ? 'Nothing to pay' : 'Pay', ...body));
 }
 
 function openPanel(pack) {
   state.pack = pack;
+  state.pass = null;
   document.querySelectorAll('.card.chosen').forEach((c) => c.classList.remove('chosen'));
   document.querySelector(`.card[data-rank="${pack.rank}"]`)?.classList.add('chosen');
   const box = $('checkout');
@@ -126,6 +140,7 @@ function card(p, perks) {
       plate(p.rank),
       el('h3', {}, RANK_NAMES[p.rank]),
       el('p', { class: 'price' }, money(p), ' ', el('small', {}, 'a month, plus tax where it applies')),
+      passes.has(p.rank) ? el('p', { class: 'note' }, `Or ${money(passes.get(p.rank))} once for ${passes.get(p.rank).days} days.`) : '',
       el('ul', {}, (perks[p.rank] || []).filter((t) => TITLES_LIVE || !t.startsWith('Animated ')).map((t) => el('li', {}, t))),
       pick));
 }
@@ -133,9 +148,10 @@ function card(p, perks) {
 async function init() {
   const cards = $('rank-cards');
   try {
-    const [packages, perks] = await Promise.all([loadPackages(fetch.bind(window)), loadPerks()]);
+    const [packages, perks] = await Promise.all([livePackages(), loadPerks()]);
     const ranks = packages.filter((p) => p.kind === 'rank').sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank));
     if (!ranks.length) throw new Error('no ranks');
+    for (const p of packages) if (p.kind === 'pass') passes.set(p.rank, p);
     cards.replaceChildren(...ranks.map((p) => card(p, perks.ranks || {})));
     if (TITLES_LIVE) document.querySelectorAll('.titles-live').forEach((e) => { e.hidden = false; });
     animatePlates();

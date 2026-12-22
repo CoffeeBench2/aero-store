@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f5384">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://gist.githubusercontent.com https://*.tebex.io data:; connect-src 'self' https://headless.tebex.io https://gist.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Packs | Coffee's Aero SMP store</title>
+<meta name="description" content="One-off cosmetic packs for Coffee's Aero SMP.">
+<link rel="icon" href="img/logo.webp" type="image/webp">
+<script src="js/frame.js?v=e2f797b8ef"></script>
+<link rel="stylesheet" href="css/site.css?v=e2f797b8ef">
+<script type="module" src="js/site.js?v=e2f797b8ef"></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <img class="cloud c1" src="img/cloud-3.png" alt="" width="288" height="40">
+  <img class="cloud c2" src="img/cloud-2.png" alt="" width="144" height="16">
+  <img class="cloud c3" src="img/cloud-1.png" alt="" width="216" height="28">
+</div>
+<canvas id="particles" aria-hidden="true"></canvas>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44"><span>Coffee's Aero SMP</span><span class="cog-spin" aria-hidden="true"></span></a>
+  <nav aria-label="Store">
+    <a href="./">Home</a>
+    <a href="ranks.html">Ranks</a>
+    <a href="beans.html">Coffee Beans</a>
+    <a href="doom.html" class="doom-link" hidden>DOOM</a>
+    <a href="packs.html" class="packs-link" hidden aria-current="page">Packs</a>
+  </nav>
+</header>
+<main>
+<div id="packs" hidden>
+<section class="panel">
+  <h1>Packs</h1>
+  <p class="lead">One payment, nothing renews, and it's all yours to keep.</p>
+  <p>Things arrive in game a few seconds after Tebex confirms the payment. Put them on with <code>/cosmetics</code>.</p>
+</section>
+
+<section class="panel who" aria-labelledby="who-h">
+  <h2 id="who-h">Who's it for?</h2>
+  <label>Minecraft name
+    <input type="text" id="who-name" autocomplete="username" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="done" maxlength="16" required>
+  </label>
+  <p class="note">Premium Minecraft accounts only. Use the exact name you play with.</p>
+  <p class="note">Already own something in a pack? It still works, but you don't get Beans back for it.</p>
+  <p id="pack-error" class="error" role="alert"></p>
+</section>
+
+<div id="pack-cards" class="cards packs"></div>
+</div>
+<section id="packs-off" class="panel">
+  <h1>Packs</h1>
+  <p>No packs on sale right now. <a href="./">Back to the store</a>.</p>
+</section>
+<section id="supporters" class="supporters" hidden aria-label="Supporters">
+  <h2>Thanks to everyone keeping us in the air</h2>
+  <div class="belt"><div class="track"></div></div>
+</section>
+</main>
+<footer>
+  <p>Checkout, receipts and refunds are handled by Tebex. Stuck on something? Ask us on Discord.</p>
+  <nav aria-label="Links">
+    <a href="https://discord.gg/AnFUh5vTz6" rel="noopener noreferrer">Discord</a>
+    <a href="https://checkout.tebex.io/payment-history" rel="noopener noreferrer">Your Tebex payments</a>
+    <a href="https://coffeesaerosmp.tebex.store/" rel="noopener noreferrer">Old store page</a>
+    <a href="https://checkout.tebex.io/terms" rel="noopener noreferrer">Tebex terms</a>
+    <a href="https://checkout.tebex.io/privacy" rel="noopener noreferrer">Tebex privacy</a>
+    <a href="https://checkout.tebex.io/impressum" rel="noopener noreferrer">Impressum</a>
+  </nav>
+</footer>
+</div>
+</body>
+</html>

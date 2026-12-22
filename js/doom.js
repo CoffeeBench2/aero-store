@@ -1,15 +1,14 @@
 // The limited DOOM pack: a tab (home tile + menu link) and its own page, doom.html.
 // Shown only while Tebex sells package 7896960, or for the owner with ?preview=doom (buying switched off).
-import { loadPackages } from './tebex.js?v=bad65f06b2';
-import { isValidName } from './validate.js?v=bad65f06b2';
-import { money, goToCheckout } from './shared.js?v=bad65f06b2';
-import { startDoomPreview, ambientAura } from './doom-preview.js?v=bad65f06b2';
-import { timeLeft } from './limited.js?v=bad65f06b2';
-import { mountModel } from './model3d.js?v=bad65f06b2';
+import { isValidName } from './validate.js?v=e2f797b8ef';
+import { money, livePackages, goToCheckout } from './shared.js?v=e2f797b8ef';
+import { startDoomPreview, ambientAura } from './doom-preview.js?v=e2f797b8ef';
+import { timeLeft } from './limited.js?v=e2f797b8ef';
+import { mountModel } from './model3d.js?v=e2f797b8ef';
 
 export function previews() {
   const p = new URLSearchParams(location.search).get('preview') || '';
-  return new Set(p.split(',').filter((x) => x === 'doom' || x === 'supporters'));
+  return new Set(p.split(',').filter((x) => ['doom', 'supporters', 'packs'].includes(x)));
 }
 
 /** Keep ?preview=... on links between our pages while previewing. */
@@ -32,7 +31,7 @@ export async function showDoom() {
   carryPreview(preview);
   let pack;
   try {
-    pack = (await loadPackages(fetch.bind(window))).find((p) => p.kind === 'limited' && p.limited === 'doom');
+    pack = (await livePackages()).find((p) => p.kind === 'limited' && p.limited === 'doom');
   } catch { /* store unreachable */ }
   const previewing = !pack && preview.has('doom');
   if (!pack && !previewing) return;

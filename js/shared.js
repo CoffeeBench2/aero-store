@@ -1,4 +1,4 @@
-import { startCheckout } from './tebex.js?v=bad65f06b2';
+import { loadPackages, startCheckout } from './tebex.js?v=e2f797b8ef';
 
 export const RANK_NAMES = Object.freeze({
   DECKHAND: 'Deckhand', NAVIGATOR: 'Navigator', CAPTAIN: 'Captain', ADMIRAL: 'Admiral', EMPEROR: 'Emperor',
@@ -6,6 +6,12 @@ export const RANK_NAMES = Object.freeze({
 
 export function money(p) {
   return (p.currency === 'USD' ? '$' : p.currency + ' ') + p.price.toFixed(2);
+}
+
+let packages;
+/** What Tebex sells right now. Every part of a page shares the one request. */
+export function livePackages() {
+  return (packages ??= loadPackages(fetch.bind(window)));
 }
 
 export async function loadPerks() {

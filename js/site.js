@@ -1,11 +1,12 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=bad65f06b2';
-import { SUPPORTERS_URL, SNOW } from './config.js?v=bad65f06b2';
-import { parseSupporters } from './validate.js?v=bad65f06b2';
-import { startParticles } from './particles.js?v=bad65f06b2';
-import { startSnow } from './snow.js?v=bad65f06b2';
-import { showBill } from './bill.js?v=bad65f06b2';
-import { showDoom, previews } from './doom.js?v=bad65f06b2';
+import { el } from './dom.js?v=e2f797b8ef';
+import { SUPPORTERS_URL, SNOW } from './config.js?v=e2f797b8ef';
+import { parseSupporters } from './validate.js?v=e2f797b8ef';
+import { startParticles } from './particles.js?v=e2f797b8ef';
+import { startSnow } from './snow.js?v=e2f797b8ef';
+import { showBill } from './bill.js?v=e2f797b8ef';
+import { showDoom, previews } from './doom.js?v=e2f797b8ef';
+import { showPacks } from './packs.js?v=e2f797b8ef';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '3';
@@ -17,7 +18,7 @@ function policyDialog() {
     el('ul', {},
       el('li', {}, 'Ranks and packs are cosmetic. Coffee Beans buy cosmetics and extra land claims. Nothing here makes you hit harder.'),
       el('li', {}, "The store is for premium (paid) Minecraft accounts only. Offline accounts can't buy here."),
-      el('li', {}, 'Ranks are monthly subscriptions. They renew every month until you cancel on Tebex. After you cancel you keep the rank until the month you paid for runs out.'),
+      el('li', {}, 'Monthly ranks are subscriptions. They renew every month until you cancel on Tebex. After you cancel you keep the rank until the month you paid for runs out.'),
       el('li', {}, "Changing rank? Cancel the old one yourself. Tebex won't do it for you, and you'd pay for both."),
       el('li', {}, 'Coffee Beans are one-off and go to the name you type, so check the spelling.'),
       el('li', {}, 'Tebex runs the checkout and handles receipts and refunds under ',
@@ -96,5 +97,6 @@ setupShelf();
 setupSupporters();
 showBill();
 showDoom();
+showPacks(previews().has('packs'));
 startParticles();
 if (SNOW) startSnow();

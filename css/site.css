@@ -321,12 +321,17 @@ dialog.policy li { margin: 6px 0; }
 /* in-game title plate (js/titles.js), the way the tab list shows it */
 .rank-plate { display: inline-flex; align-self: flex-start; margin: 0; padding: 2px 8px 3px; background: rgba(0, 0, 0, .62); border-radius: 2px; font: 700 .92rem/1.25 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; text-shadow: 2px 2px 0 #3f3f3f; white-space: pre; }
 
-/* buy panel: three numbered steps */
+/* packs.html */
+.packs { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 440px)); justify-content: center; }
+
+.packs .left { margin: 0; font-weight: 700; color: var(--wood); }
+
+/* buy panel: numbered steps */
 .checkout-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; }
 .checkout-head h2 { margin: 8px 0 0; }
 .step { border-left: 4px solid var(--brass); padding: 4px 0 4px 16px; margin: 0 0 18px; }
 .step h3 { display: flex; gap: 10px; align-items: center; font-size: 1.15rem; }
-.step-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--wood); color: var(--cream); font: 700 .95rem var(--body); }
+.step-n { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--wood); color: var(--cream); font: 700 .95rem var(--body); }
 .step input[type="text"] { max-width: 360px; }
 .ask button[aria-pressed="true"] { background: var(--brass); outline: 2px solid var(--wood-dark); }
 .cancel h4 { margin: 0 0 6px; color: var(--error); font-family: var(--head); font-size: 1.1rem; }
@@ -348,10 +353,11 @@ button.pay { font-size: 1.05rem; padding: 11px 20px; }
     border-top: 3px solid var(--wood-dark); box-shadow: 0 -4px 14px rgba(43, 29, 18, .35);
   }
   .top nav a { flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 4px 2px; border-radius: 0; font-size: .78rem; white-space: nowrap; }
-  .top nav a::before { content: ""; width: 24px; height: 24px; background: url("../img/tabs.png") 0 0 / 96px 24px no-repeat; image-rendering: pixelated; }
+  .top nav a::before { content: ""; width: 24px; height: 24px; background: url("../img/tabs.png") 0 0 / 120px 24px no-repeat; image-rendering: pixelated; }
   .top nav a:nth-child(2)::before { background-position: -24px 0; }
   .top nav a:nth-child(3)::before { background-position: -48px 0; }
   .top nav a:nth-child(4)::before { background-position: -72px 0; }
+  .top nav a:nth-child(5)::before { background-position: -96px 0; }
   .top nav a[aria-current="page"] { background: rgba(0, 0, 0, .32); box-shadow: inset 0 3px 0 var(--brass-light); }
   .top nav a.doom-link[aria-current="page"] { box-shadow: inset 0 3px 0 #5aff3c; }
   /* the keyboard needs the room while you type */

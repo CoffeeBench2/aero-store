@@ -16,3 +16,11 @@ test('unknown lookup but player says they have a rank -> still asks to cancel', 
 test('bad target throws', () => {
   assert.throws(() => decide(null, 'GOD'));
 });
+
+test('a 90-day pass on the same rank adds days, everything else stays the same', () => {
+  assert.deepEqual(decide('CAPTAIN', 'CAPTAIN', true), { state: 'extend', needsCancel: true });
+  assert.deepEqual(decide(null, 'CAPTAIN', true), { state: 'new', needsCancel: false });
+  for (const [a, b] of [['NAVIGATOR', 'CAPTAIN'], ['ADMIRAL', 'NAVIGATOR'], ['UNKNOWN_HAS_RANK', 'CAPTAIN']]) {
+    assert.deepEqual(decide(a, b, true), decide(a, b));
+  }
+});
