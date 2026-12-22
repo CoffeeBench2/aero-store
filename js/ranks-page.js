@@ -1,10 +1,10 @@
-import { loadPackages } from './tebex.js?v=b63fd89a43';
-import { isValidName } from './validate.js?v=b63fd89a43';
-import { decide, RANK_ORDER } from './switch.js?v=b63fd89a43';
-import { MANAGE_SUBS_URL } from './config.js?v=b63fd89a43';
-import { el } from './dom.js?v=b63fd89a43';
-import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=b63fd89a43';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=b63fd89a43';
+import { loadPackages } from './tebex.js?v=9bce0c3d7d';
+import { isValidName } from './validate.js?v=9bce0c3d7d';
+import { decide, RANK_ORDER } from './switch.js?v=9bce0c3d7d';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=9bce0c3d7d';
+import { el } from './dom.js?v=9bce0c3d7d';
+import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=9bce0c3d7d';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=9bce0c3d7d';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
@@ -18,10 +18,11 @@ function plate(rank) {
   const t = TITLES[rank];
   // U+FE0E: draw the symbol as a plain glyph in the title colour, the way the game does, not as a colour emoji
   const spans = [...titleText(t)].map((ch, i) => el('span', {}, i === 0 ? `${ch}︎` : ch));
-  const p = el('p', { class: 'rank-plate', 'aria-label': `In game: ${titleText(t)}${t.animated ? ', animated' : ''}` }, ...spans);
-  const paint = (now) => subscriberColours(t, now).forEach((c, i) => { spans[i].style.color = hex(c); });
+  const live = TITLES_LIVE && t.animated;
+  const p = el('p', { class: 'rank-plate', 'aria-label': `In game: ${titleText(t)}${live ? ', animated' : ''}` }, ...spans);
+  const paint = (now) => (live ? subscriberColours(t, now) : Array(spans.length).fill(t.legacy)).forEach((c, i) => { spans[i].style.color = hex(c); });
   paint(Date.now());
-  if (t.animated) animated.push(paint);
+  if (live) animated.push(paint);
   return p;
 }
 function animatePlates() {
@@ -125,7 +126,7 @@ function card(p, perks) {
       plate(p.rank),
       el('h3', {}, RANK_NAMES[p.rank]),
       el('p', { class: 'price' }, money(p), ' ', el('small', {}, 'a month, plus tax where it applies')),
-      el('ul', {}, (perks[p.rank] || []).map((t) => el('li', {}, t))),
+      el('ul', {}, (perks[p.rank] || []).filter((t) => TITLES_LIVE || !t.startsWith('Animated ')).map((t) => el('li', {}, t))),
       pick));
 }
 
@@ -136,6 +137,7 @@ async function init() {
     const ranks = packages.filter((p) => p.kind === 'rank').sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank));
     if (!ranks.length) throw new Error('no ranks');
     cards.replaceChildren(...ranks.map((p) => card(p, perks.ranks || {})));
+    if (TITLES_LIVE) document.querySelectorAll('.titles-live').forEach((e) => { e.hidden = false; });
     animatePlates();
   } catch {
     cards.replaceChildren(el('p', { class: 'panel error' }, STORE_DOWN));

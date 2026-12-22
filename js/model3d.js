@@ -3,7 +3,7 @@
 import {
   FACES, SHADE, normaliseId, resolveModel, resolveTexture, defaultUv, faceFrame,
   chain, scale, translate, rotate, elementMatrix, displayMatrix,
-} from './mcmodel.js?v=b63fd89a43';
+} from './mcmodel.js?v=9bce0c3d7d';
 
 const OUR_NAMESPACE = 'aero';
 const css = (m) => `matrix3d(${m.map((v) => +v.toFixed(6)).join(',')})`;

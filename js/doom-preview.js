@@ -5,7 +5,7 @@
 //   Core  cosmetics/ParticleFx "aura:doom": rune ring of 6 dust points (0.75 out, turning at 0.06 rad/tick),
 //         rising green flame (35%), two motes orbiting at hand height every 2nd tick, the odd happy-villager spark
 //   vanilla DustParticle / Particle maths for how each dust moves, grows in, shrinks and dies (20 ticks a second)
-import { createModelView } from './model3d.js?v=b63fd89a43';
+import { createModelView } from './model3d.js?v=9bce0c3d7d';
 
 const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
 const CYCLE_MS = 3000;

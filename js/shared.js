@@ -1,4 +1,4 @@
-import { startCheckout } from './tebex.js?v=b63fd89a43';
+import { startCheckout } from './tebex.js?v=9bce0c3d7d';
 
 export const RANK_NAMES = Object.freeze({
   DECKHAND: 'Deckhand', NAVIGATOR: 'Navigator', CAPTAIN: 'Captain', ADMIRAL: 'Admiral', EMPEROR: 'Emperor',

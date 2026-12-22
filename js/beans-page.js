@@ -1,7 +1,8 @@
-import { loadPackages } from './tebex.js?v=b63fd89a43';
-import { isValidName } from './validate.js?v=b63fd89a43';
-import { el } from './dom.js?v=b63fd89a43';
-import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=b63fd89a43';
+import { loadPackages } from './tebex.js?v=9bce0c3d7d';
+import { isValidName } from './validate.js?v=9bce0c3d7d';
+import { el } from './dom.js?v=9bce0c3d7d';
+import { money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=9bce0c3d7d';
+import { TITLES_LIVE } from './config.js?v=9bce0c3d7d';
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');
@@ -47,7 +48,7 @@ function spend(groups) {
 }
 
 async function init() {
-  loadPerks().then((p) => spend(Array.isArray(p.beansBuy) ? p.beansBuy : [])).catch(() => {});
+  loadPerks().then((p) => spend((Array.isArray(p.beansBuy) ? p.beansBuy : []).filter((g) => TITLES_LIVE || g.kind !== 'Rank titles'))).catch(() => {});
   const cards = $('bean-cards');
   try {
     const packs = (await loadPackages(fetch.bind(window))).filter((p) => p.kind === 'beans').sort((a, b) => a.beans - b.beans);
