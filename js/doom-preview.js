@@ -5,8 +5,9 @@
 //   Core  cosmetics/ParticleFx "aura:doom": rune ring of 6 dust points (0.75 out, turning at 0.06 rad/tick),
 //         rising green flame (35%), two motes orbiting at hand height every 2nd tick, the odd happy-villager spark
 //   vanilla DustParticle / Particle maths for how each dust moves, grows in, shrinks and dies (20 ticks a second)
-import { createModelView } from './model3d.js?v=7670e25841';
-import { STAR, rgb, reserve, dustShade, blit } from './dust.js?v=7670e25841';
+import { chain, rotate, scale, translate } from './mcmodel.js?v=0';
+import { loadPlayer } from './player.js?v=0';
+import { STAR, rgb, reserve, dustShade, blit } from './dust.js?v=c4565589ce';
 
 const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
 const CYCLE_MS = 3000;
@@ -45,6 +46,7 @@ function paint(el, text, now) {
 
 // ---- vanilla particles, in 3D ----
 const rand = Math.random;
+const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
 const SHADES = 8, FADE = 10;
 const GREEN = 0x39ff14, DARK = 0x0b6e0b, LIME = 0xa8ff60, BLACK = 0x050805;
 const dustRows = new Map([GREEN, DARK, LIME, BLACK].map((c) => [c, reserve(SHADES, () => dustShade(rgb(c)))]));
@@ -84,11 +86,12 @@ class FadeDust extends Dust {
   }
   row(pt) { return this.base + Math.round(Math.min(1, (this.age + pt) / this.life) * (FADE - 1)); }
 }
-class Spark extends Dust {          // happy_villager: a green glint that drifts up and fades
+class Spark extends Dust {          // happy_villager (SuspendedTownParticle): a green glint that hangs in the air
   constructor(x, y, z) {
-    super(x, y, z, 0, 0.02, 0, GREEN, 1);
-    this.xd = 0; this.zd = 0; this.yd = 0.02; this.friction = 1;
-    this.quad = 0.1 * (rand() * 0.5 + 0.5) * 2; this.life = 20 + Math.floor(rand() * 20);
+    super(x, y, z, 0, 0, 0, GREEN, 1);
+    this.xd = this.yd = this.zd = 0;
+    this.quad = 0.1 * (rand() * 0.5 + 0.5) * 2 * (rand() * 0.6 + 0.5);
+    this.life = Math.floor(20 / (rand() * 0.8 + 0.2));
     this.base = glintRow;
   }
   size() { return this.quad; }
@@ -113,70 +116,103 @@ function auraTick(t, parts) {
     }
   }
   if (rand() < 0.02) parts.push(new Spark((rand() - 0.5) * 0.8, H * 0.6, (rand() - 0.5) * 0.8));
-  // trail:doom (auth CosmeticCatalog): dust fading green -> black, 3 every 3 ticks, spread 0.2, at the heels
-  if (t % 3 === 0) {
-    for (let i = 0; i < 3; i++) parts.push(new FadeDust((rand() - 0.5) * 0.4, 0.1 + rand() * 0.1, (rand() - 0.5) * 0.4, 1.0));
-  }
 }
 
+// ---- the walking player: he walks on the spot of the canvas, the world (and the dust he leaves in it) moves past ----
+const WALK = 4.317 / 20;                           // vanilla walking speed, blocks a tick
+const SWING = Math.min(1, WALK * 4);               // WalkAnimationState: how hard the limbs swing at that speed
+const PITCH = 12;                                  // degrees the camera looks down
+const DRIFT = 0.012;                               // idle turntable, degrees per ms
+
 export async function startDoomPreview(root) {
-  const stage = root.querySelector('.doom-stage');
-  const back = root.querySelector('.doom-fx.back'), front = root.querySelector('.doom-fx.front');
-  const title = root.querySelector('.plate-title'), nameEl = root.querySelector('.plate-name');
+  const view = root.querySelector('.doom-view'), canvas = view.querySelector('canvas');
+  const plate = view.querySelector('.plate'), title = root.querySelector('.plate-title'), nameEl = root.querySelector('.plate-name');
   const input = document.getElementById('doom-name');
-  const view = await createModelView(stage);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const G = 0.42;                          // the model's display scale (player_wide.json display.gui)
+  const drawPlayer = await loadPlayer('data/models/aero/entity/player_wide.json', 'img/textures/aero/entity/doom_skin.png');
+  const g = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  const fit = () => {
+    dpr = Math.min(2, devicePixelRatio || 1); W = view.clientWidth; H = view.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  };
+  fit();
+  new ResizeObserver(fit).observe(view);
 
-  let yaw = 200, pitch = -10, dragging = null, lastInput = 0, t = 0, acc = 0, prev = 0, parts = [];
-  stage.addEventListener('pointerdown', (e) => { dragging = e.clientX; lastInput = performance.now(); stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => { if (dragging === null) return; yaw += (e.clientX - dragging) * 0.6; dragging = e.clientX; lastInput = performance.now(); });
-  stage.addEventListener('pointerup', () => { dragging = null; });
+  // aim is where the camera should point, yaw follows it a little behind, so a drag feels smooth and glides out
+  let aim = 125, yaw = aim, speed = DRIFT, drag = null, lastInput = -1e9;
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, t: e.timeStamp }; speed = 0; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const d = (e.clientX - drag.x) * 0.6;
+    aim += d;
+    speed = Math.max(-0.4, Math.min(0.4, d / Math.max(4, e.timeStamp - drag.t)));
+    drag = { x: e.clientX, t: e.timeStamp };
+  });
+  const drop = () => { drag = null; lastInput = performance.now(); };
+  canvas.addEventListener('pointerup', drop);
+  canvas.addEventListener('pointercancel', drop);
 
-  // keep the size the model was built at, so turning a phone sideways can't pull model and dust apart
-  stage.parentElement.style.width = stage.parentElement.style.height = `${view.size}px`;
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  for (const c of [back, front]) { c.width = view.size * dpr; c.height = view.size * dpr; }
-  const ctxs = [back.getContext('2d'), front.getContext('2d')];
+  let t = 0, acc = 0, prev = 0, parts = [], painted = -1e9;
+  // One game tick at player position z (he walks towards +z). Dust is left where it was made, like in the world.
+  const tick = () => {
+    const z = ++t * WALK, made = [];
+    auraTick(t, made);
+    for (const p of made) { p.z += z; p.zo += z; }
+    // trail:doom, as the server sends it: every 3 ticks 3 specks scattered round where his feet are now
+    if (t % 3 === 0) for (let i = 0; i < 3; i++) made.push(new FadeDust(gauss() * 0.2, 0.1 + gauss() * 0.1, z + gauss() * 0.2, 1.0));
+    parts = parts.concat(made).filter((p) => p.tick());
+  };
 
-  let painted = -1e9;
   const draw = (now) => {
-    const m = view.matrix(yaw, pitch, 0);
-    view.apply(m);
-    if (now - painted >= TICK_MS) {              // the plate's colours change once a game tick, not every frame
-      painted = now;
-      paint(title, '☠ DOOM', now);              // Titles DOOM text, 6 characters like the server
-      paint(nameEl, (input && input.value.trim()) || 'Doombringer', now);
-    }
-    const pt = acc / TICK_MS;
-    for (const c of ctxs) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, view.size, view.size); c.imageSmoothingEnabled = false; }
+    const pt = acc / TICK_MS, walked = (t - 1 + pt) * WALK;
+    const unit = H / 43;                                          // px per model unit: he fits under the name plate
+    // keep the trail in shot: the player stands off centre, away from where it streams
+    const m0 = chain(scale(unit, -unit, unit), rotate('x', PITCH), rotate('y', yaw), translate(-8, 0, -8));
+    const shift = m0[8] / unit * Math.min(W * 0.2, 130);
+    const m = chain(translate(W / 2 + shift, H - 26, 0), m0);
+    const at = (x, y, z) => { const ux = 8 + x * 16, uy = y * 16, uz = 8 + z * 16; return [0, 1, 2].map((i) => m[i] * ux + m[4 + i] * uy + m[8 + i] * uz + m[12 + i]); };
+
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const [fx, fy, feet] = at(0, 0, 0);
+    g.fillStyle = 'rgba(0,0,0,.38)';                              // the round shadow under every entity
+    g.beginPath(); g.ellipse(fx, fy, 8 * unit, 8 * unit * Math.sin((PITCH * Math.PI) / 180), 0, 0, Math.PI * 2); g.fill();
+
+    g.imageSmoothingEnabled = false;
+    const front = [];
+    const speck = (p, x, y) => { const px = p.size(pt) * 32 * unit; if (px >= 0.5) blit(g, p.row(pt), p.frame(), x, y, px); };
     for (const p of parts) {
-      // block offsets from the feet -> model units (feet centre = 8,0,8; 16 units a block) -> screen
-      const ux = 8 + (p.xo + (p.x - p.xo) * pt) * 16, uy = (p.yo + (p.y - p.yo) * pt) * 16, uz = 8 + (p.zo + (p.z - p.zo) * pt) * 16;
-      const sx = m[0] * ux + m[4] * uy + m[8] * uz + m[12], sy = m[1] * ux + m[5] * uy + m[9] * uz + m[13];
-      const sz = m[2] * ux + m[6] * uy + m[10] * uz + m[14];
-      const px = p.size(pt) * 2 * 16 * view.U * G;
-      if (px < 0.5) continue;
-      blit(ctxs[sz >= 0 ? 1 : 0], p.row(pt), p.frame(), view.size / 2 + sx, view.size / 2 + sy, px);
+      const [x, y, z] = at(p.xo + (p.x - p.xo) * pt, p.yo + (p.y - p.yo) * pt, p.zo + (p.z - p.zo) * pt - walked);
+      if (z >= feet) front.push([p, x, y]); else speck(p, x, y);
+    }
+    drawPlayer(g, m, { swing: (t + pt) * SWING, amount: SWING, age: t + pt });
+    for (const f of front) speck(...f);
+
+    plate.style.transform = `translateX(${shift.toFixed(2)}px)`;
+    if (now - painted >= 33) {
+      painted = now;
+      paint(title, '\u2620 DOOM', now);                          // Titles DOOM text, 6 characters like the server
+      paint(nameEl, (input && input.value.trim()) || 'Doombringer', now);
     }
   };
 
-  if (still) { for (let i = 0; i < 40; i++) { auraTick(i, parts); parts = parts.filter((p) => p.tick()); } draw(0); return; }
+  for (let i = 0; i < 40; i++) tick();                            // start with the trail already behind him
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(0); return; }
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(root);
   const loop = (now) => {
-    const dt = prev ? Math.min(250, now - prev) : 0;
-    acc += dt;
-    prev = now;
-    while (acc >= TICK_MS) {
-      if (visible) { auraTick(t++, parts); parts = parts.filter((p) => p.tick()); }
-      acc -= TICK_MS;
-    }
-    if (visible) {
-      if (dragging === null && now - lastInput > 2500) yaw += dt * 0.015;     // slow turntable when nobody is dragging
-      draw(now);
-    }
     requestAnimationFrame(loop);
+    const dt = prev ? Math.min(100, now - prev) : 0;
+    prev = now;
+    if (!visible) return;
+    for (acc += dt; acc >= TICK_MS; acc -= TICK_MS) tick();
+    if (!drag) {
+      const rest = now - lastInput > 1500 ? DRIFT : 0;            // let go: it glides to a stop, then drifts round again
+      speed += (rest - speed) * (1 - Math.exp(-dt / 350));
+      aim += speed * dt;
+    }
+    yaw += (aim - yaw) * (1 - Math.exp(-dt / 60));
+    draw(now);
   };
   requestAnimationFrame(loop);
 }
@@ -195,10 +231,11 @@ export function ambientAura(host, perTick = 3) {
   c.setAttribute('aria-hidden', 'true');
   host.prepend(c);
   const ctx = c.getContext('2d');
-  let parts = [], acc = 0, prev = 0, visible = true, W = 0, Hh = 0;
+  let parts = [], acc = 0, prev = 0, visible = true, W = 0, Hh = 0, dpr = 1;
   const size = () => {
-    // one canvas pixel per CSS pixel: this canvas is as big as the panel, and the dust is chunky pixels anyway
-    c.width = W = host.clientWidth + PAD * 2; c.height = Hh = host.clientHeight + PAD * 2;
+    dpr = Math.min(1.5, devicePixelRatio || 1);        // enough for the dust to glide between pixels
+    W = host.clientWidth + PAD * 2; Hh = host.clientHeight + PAD * 2;
+    c.width = Math.round(W * dpr); c.height = Math.round(Hh * dpr);
   };
   size();
   new ResizeObserver(size).observe(host);
@@ -219,12 +256,12 @@ export function ambientAura(host, perTick = 3) {
   };
   const loop = (now) => {
     requestAnimationFrame(loop);
-    if (now - prev < 30) return;                      // slow drifting dust: 30 frames a second is plenty
     acc += prev ? Math.min(250, now - prev) : 0;
     prev = now;
     while (acc >= TICK_MS) { if (visible) { spawn(); parts = parts.filter((p) => p.tick()); } acc -= TICK_MS; }
     if (visible) {
       const pt = acc / TICK_MS;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, Hh);
       ctx.imageSmoothingEnabled = false;
       for (const p of parts) {

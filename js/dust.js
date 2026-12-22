@@ -31,7 +31,7 @@ function build() {
     }
   }
   m.fillStyle = '#fff';
-  m.fillRect(STAR * S + 3, 1, 2, 6); m.fillRect(STAR * S + 1, 3, 6, 2);
+  m.fillRect(STAR * S + 3, 0, 1, 7); m.fillRect(STAR * S, 3, 7, 1); m.fillRect(STAR * S + 2, 2, 3, 3);   // a thin four-pointed star
 
   sheet = document.createElement('canvas');
   sheet.width = mask.width; sheet.height = rows.length * S;

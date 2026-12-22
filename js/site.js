@@ -1,10 +1,10 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=7670e25841';
-import { SUPPORTERS_URL } from './config.js?v=7670e25841';
-import { parseSupporters } from './validate.js?v=7670e25841';
-import { startParticles } from './particles.js?v=7670e25841';
-import { showBill } from './bill.js?v=7670e25841';
-import { showDoom, previews } from './doom.js?v=7670e25841';
+import { el } from './dom.js?v=c4565589ce';
+import { SUPPORTERS_URL } from './config.js?v=c4565589ce';
+import { parseSupporters } from './validate.js?v=c4565589ce';
+import { startParticles } from './particles.js?v=c4565589ce';
+import { showBill } from './bill.js?v=c4565589ce';
+import { showDoom, previews } from './doom.js?v=c4565589ce';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '2';
@@ -81,7 +81,17 @@ async function setupSupporters() {
   box.hidden = false;
 }
 
+/** The workshop clips load and play only while they're on screen. A phone that blocks autoplay keeps the still picture. */
+function setupShelf() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const seen = new IntersectionObserver((es) => {
+    for (const e of es) { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }
+  }, { rootMargin: '120px' });
+  document.querySelectorAll('video.spin').forEach((v) => { v.muted = true; seen.observe(v); });
+}
+
 setupPolicy();
+setupShelf();
 setupSupporters();
 showBill();
 showDoom();

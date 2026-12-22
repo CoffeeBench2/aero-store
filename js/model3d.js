@@ -3,7 +3,7 @@
 import {
   FACES, SHADE, normaliseId, resolveModel, resolveTexture, defaultUv, faceFrame,
   chain, scale, translate, rotate, elementMatrix, displayMatrix,
-} from './mcmodel.js?v=7670e25841';
+} from './mcmodel.js?v=c4565589ce';
 
 const OUR_NAMESPACE = 'aero';
 const css = (m) => `matrix3d(${m.map((v) => +v.toFixed(6)).join(',')})`;
@@ -145,8 +145,9 @@ export async function mountModel(stage, paths = SITE_PATHS) {
     last = t;
     if (visible) {
       spin = (spin + spinSpeed * dt) % 360;
-      tiltX += (aimX - tiltX) * 0.08;
-      tiltY += (aimY - tiltY) * 0.08;
+      const ease = 1 - Math.exp(-dt * 5);                  // the same glide at 60, 120 or 144 Hz
+      tiltX += (aimX - tiltX) * ease;
+      tiltY += (aimY - tiltY) * ease;
       draw();
     }
     requestAnimationFrame(tick);
