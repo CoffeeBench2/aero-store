@@ -5,7 +5,7 @@
 //   Core  cosmetics/ParticleFx "aura:doom": rune ring of 6 dust points (0.75 out, turning at 0.06 rad/tick),
 //         rising green flame (35%), two motes orbiting at hand height every 2nd tick, the odd happy-villager spark
 //   vanilla DustParticle / Particle maths for how each dust moves, grows in, shrinks and dies (20 ticks a second)
-import { createModelView } from './model3d.js?v=9bce0c3d7d';
+import { createModelView } from './model3d.js?v=a57cba68d9';
 
 const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
 const CYCLE_MS = 3000;
@@ -65,6 +65,18 @@ class Dust {
   }
   size(pt) { return this.quad * Math.min(1, Math.max(0, ((this.age + pt) / this.life) * 32)); }
   frame() { return 7 - Math.min(7, Math.floor((this.age * 7) / this.life)); }   // dust: generic_7 -> generic_0
+  colour() { return this.rgb; }
+}
+// vanilla dust_color_transition: the colour slides from one to the other over the particle's life
+class FadeDust extends Dust {
+  constructor(x, y, z, from, to, scale) {
+    super(x, y, z, 0, 0, 0, from, scale);
+    this.to = [(to >> 16) & 255, (to >> 8) & 255, to & 255];
+  }
+  colour(pt) {
+    const f = Math.min(1, (this.age + pt) / this.life);
+    return this.rgb.map((c, i) => Math.round(c + (this.to[i] - c) * f));
+  }
 }
 class Spark extends Dust {          // happy_villager: a green glint that drifts up and fades
   constructor(x, y, z) {
@@ -112,6 +124,10 @@ function auraTick(t, parts) {
     }
   }
   if (rand() < 0.02) parts.push(new Spark((rand() - 0.5) * 0.8, H * 0.6, (rand() - 0.5) * 0.8));
+  // trail:doom (auth CosmeticCatalog): dust fading green -> black, 3 every 3 ticks, spread 0.2, at the heels
+  if (t % 3 === 0) {
+    for (let i = 0; i < 3; i++) parts.push(new FadeDust((rand() - 0.5) * 0.4, 0.1 + rand() * 0.1, (rand() - 0.5) * 0.4, 0x39ff14, 0x050805, 1.0));
+  }
 }
 
 export async function startDoomPreview(root) {
@@ -151,7 +167,7 @@ export async function startDoomPreview(root) {
       tc.globalCompositeOperation = 'copy';
       tc.drawImage(p.spark ? STAR : SPRITES[p.frame()], 0, 0);
       tc.globalCompositeOperation = 'multiply';
-      tc.fillStyle = `rgb(${p.rgb.join(',')})`;
+      tc.fillStyle = `rgb(${p.colour(pt).join(',')})`;
       tc.fillRect(0, 0, 8, 8);
       tc.globalCompositeOperation = 'destination-in';
       tc.drawImage(p.spark ? STAR : SPRITES[p.frame()], 0, 0);

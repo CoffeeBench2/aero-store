@@ -1,10 +1,10 @@
-import { loadPackages } from './tebex.js?v=9bce0c3d7d';
-import { isValidName } from './validate.js?v=9bce0c3d7d';
-import { decide, RANK_ORDER } from './switch.js?v=9bce0c3d7d';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=9bce0c3d7d';
-import { el } from './dom.js?v=9bce0c3d7d';
-import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=9bce0c3d7d';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=9bce0c3d7d';
+import { loadPackages } from './tebex.js?v=a57cba68d9';
+import { isValidName } from './validate.js?v=a57cba68d9';
+import { decide, RANK_ORDER } from './switch.js?v=a57cba68d9';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=a57cba68d9';
+import { el } from './dom.js?v=a57cba68d9';
+import { RANK_NAMES, money, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=a57cba68d9';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=a57cba68d9';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
