@@ -1,12 +1,13 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=c1276f6440';
-import { SUPPORTERS_URL, SNOW } from './config.js?v=c1276f6440';
-import { parseSupporters } from './validate.js?v=c1276f6440';
-import { startParticles } from './particles.js?v=c1276f6440';
-import { startSnow } from './snow.js?v=c1276f6440';
-import { showBill } from './bill.js?v=c1276f6440';
-import { showDoom, previews } from './doom.js?v=c1276f6440';
-import { showPacks } from './packs.js?v=c1276f6440';
+import { el } from './dom.js?v=9981b2bd53';
+import { SUPPORTERS_URL, SNOW } from './config.js?v=9981b2bd53';
+import { parseSupporters } from './validate.js?v=9981b2bd53';
+import { startParticles } from './particles.js?v=9981b2bd53';
+import { startSnow } from './snow.js?v=9981b2bd53';
+import { showBill } from './bill.js?v=9981b2bd53';
+import { showDoom, previews } from './doom.js?v=9981b2bd53';
+import { showPacks } from './packs.js?v=9981b2bd53';
+import { pauseUnseen } from './unseen.js?v=9981b2bd53';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '3';
@@ -100,3 +101,4 @@ showDoom();
 showPacks(previews().has('packs'));
 startParticles();
 if (SNOW) startSnow();
+pauseUnseen('.belt, .bill-tank, .spin-cog, .cog-spin, .limited-tag');

@@ -1,18 +1,18 @@
 // The one-off packs on packs.html. A pack shows only while Tebex lists it (config.js PACKAGES), or for the owner with
 // ?preview=packs (buying switched off).
-import { el } from './dom.js?v=c1276f6440';
-import { isValidName } from './validate.js?v=c1276f6440';
-import { money, livePackages, goToCheckout } from './shared.js?v=c1276f6440';
-import { timeLeft } from './limited.js?v=c1276f6440';
+import { el } from './dom.js?v=9981b2bd53';
+import { isValidName } from './validate.js?v=9981b2bd53';
+import { money, livePackages, goToCheckout } from './shared.js?v=9981b2bd53';
+import { timeLeft } from './limited.js?v=9981b2bd53';
 
 export const PACKS = Object.freeze({
   winter: {
-    title: 'Winter pack', limited: true, plannedPrice: '$7.99',
+    title: 'Winter pack', tile: 'Winter pack: snow trail, aura and name, until 31 January.', limited: true, plannedPrice: '$7.99',
     lead: 'Only on sale until 31 January. What you get, you keep.',
     items: ['Snowfall trail, only sold in this pack', 'Snow Globe aura: snow that falls just around you', 'Glacier name, white fading into aqua'],
   },
   starter: {
-    title: 'First Flight', limited: false, plannedPrice: '$4.99',
+    title: 'First Flight', tile: 'First Flight: 550 Beans and a trail for your first buy.', limited: false, plannedPrice: '$4.99',
     lead: 'For your first buy. One per player, ever.',
     items: ['550 Coffee Beans to spend in /shop', 'Starfall trail: stars drift down where you walked', 'Aqua name colour'],
   },
@@ -55,6 +55,11 @@ export async function showPacks(previewing) {
   const list = onShow(packages, previewing);
   if (!list.length) return;
   for (const a of document.querySelectorAll('.packs-link')) a.hidden = false;
+  const tile = document.querySelector('.door-packs');
+  if (tile) {
+    tile.querySelector('img').src = `img/pack-${list[0].key}.webp`;
+    tile.querySelector('p').textContent = list.map((p) => p.tile).join(' ');
+  }
   const page = document.getElementById('packs');
   if (!page) return;
   document.getElementById('packs-off')?.remove();

@@ -1,9 +1,9 @@
-import { isValidName } from './validate.js?v=c1276f6440';
-import { decide, RANK_ORDER } from './switch.js?v=c1276f6440';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=c1276f6440';
-import { el } from './dom.js?v=c1276f6440';
-import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=c1276f6440';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=c1276f6440';
+import { isValidName } from './validate.js?v=9981b2bd53';
+import { decide, RANK_ORDER } from './switch.js?v=9981b2bd53';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=9981b2bd53';
+import { el } from './dom.js?v=9981b2bd53';
+import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=9981b2bd53';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=9981b2bd53';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
@@ -30,8 +30,21 @@ function plate(rank) {
 function animatePlates() {
   if (!animated.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // the server times the sweep off the real clock, so Date.now() keeps the site in step with the game
-  const loop = () => { const now = Date.now(); for (const f of animated) f(now); requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
+  const seen = new Set();                      // only while the cards or the buy panel are on screen
+  let running = false;
+  const loop = () => {
+    running = seen.size > 0;
+    if (!running) return;
+    const now = Date.now();
+    for (const f of animated) f(now);
+    requestAnimationFrame(loop);
+  };
+  const o = new IntersectionObserver((es) => {
+    for (const e of es) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+    if (seen.size && !running) loop();
+  });
+  o.observe($('rank-cards'));
+  o.observe($('checkout'));
 }
 
 // ---- the buy panel: 1 name, 2 current rank, 3 pay ----

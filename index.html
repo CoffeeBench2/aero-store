@@ -8,10 +8,20 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Coffee's Aero SMP store</title>
 <meta name="description" content="Ranks and Coffee Beans for Coffee's Aero SMP, a Create: Aeronautics airship server.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Coffee's Aero SMP">
+<meta property="og:title" content="Coffee's Aero SMP store">
+<meta property="og:description" content="Ranks and Coffee Beans for Coffee's Aero SMP, a Create: Aeronautics airship server.">
+<meta property="og:url" content="https://coffeebench2.github.io/aero-store/">
+<meta property="og:image" content="https://coffeebench2.github.io/aero-store/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five players on an airship deck at sunset, one for each rank">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo.webp" type="image/webp">
-<script src="js/frame.js?v=c1276f6440"></script>
-<link rel="stylesheet" href="css/site.css?v=c1276f6440">
-<script type="module" src="js/site.js?v=c1276f6440"></script>
+<script src="js/frame.js?v=9981b2bd53"></script>
+<link rel="stylesheet" href="css/site.css?v=9981b2bd53">
+<script type="module" src="js/site.js?v=9981b2bd53"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -54,8 +64,24 @@
     <div class="mc-model doom-head" data-model="aero:entity/doom_head" data-spin="0" role="img" aria-label="The DOOM head"></div>
     <div><h2><img class="doom-logo" src="img/doom-logo.webp" alt="DOOM" width="322" height="55"></h2><p>Limited. A title, a green name, a green aura and a Doom trail, yours to keep.</p></div>
   </a>
+  <a class="panel door door-packs packs-link" href="packs.html" hidden>
+    <img src="img/pack-winter.webp" alt="" width="120" height="120">
+    <div><h2>Packs</h2><p></p></div>
+  </a>
 </div>
 
+<section class="panel bill">
+  <h2>This month's server bill</h2>
+  <p>Every rank and every bean pack goes toward keeping the server online. Here's where this month stands:</p>
+  <div id="bill" class="bill-tank" aria-live="polite">
+    <img src="https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.svg" alt="Progress bar for this month's server bill" width="640" height="80">
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Premium accounts only</h2>
+  <p>Buying needs a premium (paid) Minecraft account. Type the exact name you play with and your rank or beans land on that account. Offline accounts can still play on the server, they just can't buy from the store.</p>
+</section>
 <section class="panel bench" aria-labelledby="bench-h">
   <h2 id="bench-h">From the workshop</h2>
   <div class="bench-row">
@@ -75,18 +101,6 @@
   <p class="note credit">Wrench and cogwheel from Create, the computer from Create: Flight Control. Their art belongs to those mods' makers; we only rendered them.</p>
 </section>
 
-<section class="panel bill">
-  <h2>This month's server bill</h2>
-  <p>Every rank and every bean pack goes toward keeping the server online. Here's where this month stands:</p>
-  <div id="bill" class="bill-tank" aria-live="polite">
-    <img src="https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.svg" alt="Progress bar for this month's server bill" width="640" height="80">
-  </div>
-</section>
-
-<section class="panel">
-  <h2>Premium accounts only</h2>
-  <p>Buying needs a premium (paid) Minecraft account. Type the exact name you play with and your rank or beans land on that account. Offline accounts can still play on the server, they just can't buy from the store.</p>
-</section>
 <section id="supporters" class="supporters" hidden aria-label="Supporters">
   <h2>Thanks to everyone keeping us in the air</h2>
   <div class="belt"><div class="track"></div></div>
