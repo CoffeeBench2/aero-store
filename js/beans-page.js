@@ -1,7 +1,8 @@
-import { isValidName } from './validate.js?v=febacfaafb';
-import { el } from './dom.js?v=febacfaafb';
-import { money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=febacfaafb';
-import { TITLES_LIVE } from './config.js?v=febacfaafb';
+import { isValidName } from './validate.js?v=579b7a470b';
+import { el } from './dom.js?v=579b7a470b';
+import { money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=579b7a470b';
+import { addButton } from './basket-ui.js?v=579b7a470b';
+import { TITLES_LIVE } from './config.js?v=579b7a470b';
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');
@@ -37,7 +38,7 @@ function card(p) {
       el('h3', {}, `${fmt.format(p.beans)} Coffee Beans`),
       el('p', { class: 'price' }, money(p)),
       gauge(p),
-      buy));
+      buy, addButton(p, () => $('who-name').value)));
 }
 
 function spend(groups) {

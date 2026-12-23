@@ -1,13 +1,14 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=febacfaafb';
-import { SUPPORTERS_URL, SNOW } from './config.js?v=febacfaafb';
-import { parseSupporters } from './validate.js?v=febacfaafb';
-import { startParticles } from './particles.js?v=febacfaafb';
-import { startSnow } from './snow.js?v=febacfaafb';
-import { showBill } from './bill.js?v=febacfaafb';
-import { showDoom, previews } from './doom.js?v=febacfaafb';
-import { showPacks } from './packs.js?v=febacfaafb';
-import { pauseUnseen } from './unseen.js?v=febacfaafb';
+import { el } from './dom.js?v=579b7a470b';
+import { SUPPORTERS_URL, SNOW } from './config.js?v=579b7a470b';
+import { parseSupporters } from './validate.js?v=579b7a470b';
+import { startParticles } from './particles.js?v=579b7a470b';
+import { startSnow } from './snow.js?v=579b7a470b';
+import { showBill } from './bill.js?v=579b7a470b';
+import { showDoom, previews } from './doom.js?v=579b7a470b';
+import { showPacks } from './packs.js?v=579b7a470b';
+import { showBasket } from './basket-ui.js?v=579b7a470b';
+import { pauseUnseen } from './unseen.js?v=579b7a470b';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '3';
@@ -21,7 +22,7 @@ function policyDialog() {
       el('li', {}, "The store is for premium (paid) Minecraft accounts only. Offline accounts can't buy here."),
       el('li', {}, 'Monthly ranks are subscriptions. They renew every month until you cancel on Tebex. After you cancel you keep the rank until the month you paid for runs out.'),
       el('li', {}, "Changing rank? Cancel the old one yourself. Tebex won't do it for you, and you'd pay for both."),
-      el('li', {}, 'Coffee Beans are one-off and go to the name you type, so check the spelling.'),
+      el('li', {}, 'Everything you buy goes to the name you type, so check the spelling.'),
       el('li', {}, 'Tebex runs the checkout and handles receipts and refunds under ',
         el('a', { href: 'https://checkout.tebex.io/terms', target: '_blank', rel: 'noopener noreferrer' }, 'their terms'), '.'),
       el('li', {}, 'If you dispute or charge back a payment, what you bought comes off your account.'),
@@ -98,6 +99,7 @@ setupShelf();
 setupSupporters();
 showBill();
 showDoom();
+showBasket();
 showPacks(previews().has('packs'));
 startParticles();
 if (SNOW) startSnow();

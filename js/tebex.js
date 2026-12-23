@@ -1,5 +1,5 @@
-import { HEADLESS, TOKEN, SITE_URL, PACKAGES } from './config.js?v=febacfaafb';
-import { isValidName, safeCheckoutUrl } from './validate.js?v=febacfaafb';
+import { HEADLESS, TOKEN, SITE_URL, PACKAGES } from './config.js?v=579b7a470b';
+import { isValidName, safeCheckoutUrl } from './validate.js?v=579b7a470b';
 
 const IDENT_RE = /^[A-Za-z0-9-]{1,64}$/;
 
@@ -31,14 +31,18 @@ export async function loadPackages(fetchFn = fetch) {
   return out;
 }
 
-/** Creates a basket for this player, adds one package, returns the Tebex checkout URL (allowlisted). */
-export async function startCheckout(fetchFn, name, packageId) {
+/**
+ * Creates a Tebex basket for this player, puts the items in, returns the Tebex checkout URL (allowlisted).
+ * what: one package id, or [{id, qty}]. An item Tebex refuses throws an error with its packageId.
+ */
+export async function startCheckout(fetchFn, name, what, completeUrl = SITE_URL) {
+  const items = Array.isArray(what) ? what : [{ id: what, qty: 1 }];
   if (!isValidName(name)) throw new Error('Enter your Minecraft name (3-16 letters, numbers or _).');
-  if (!Object.hasOwn(PACKAGES, packageId)) throw new Error('Unknown package.');
+  if (!items.length || items.some((i) => !Object.hasOwn(PACKAGES, i.id) || !(i.qty >= 1))) throw new Error('Unknown package.');
   let basket;
   try {
     basket = await call(fetchFn, `${HEADLESS}/accounts/${TOKEN}/baskets`,
-      { complete_url: SITE_URL, cancel_url: SITE_URL, complete_auto_redirect: true, username: name.trim() });
+      { complete_url: completeUrl, cancel_url: SITE_URL, complete_auto_redirect: true, username: name.trim() });
   } catch (e) {
     if (/invalid username/i.test(e.message)) {
       throw new Error(`There's no premium Minecraft account called ${name.trim()}. Check the spelling. Offline accounts can't buy here.`);
@@ -47,7 +51,19 @@ export async function startCheckout(fetchFn, name, packageId) {
   }
   const ident = basket && basket.data && basket.data.ident;
   if (typeof ident !== 'string' || !IDENT_RE.test(ident)) throw new Error('Tebex did not create a basket.');
-  const added = await call(fetchFn, `${HEADLESS}/baskets/${ident}/packages`, { package_id: packageId, quantity: 1 });
+  let added;
+  for (const i of items) {      // one after the other: they all change the same basket
+    try {
+      added = await call(fetchFn, `${HEADLESS}/baskets/${ident}/packages`, { package_id: i.id, quantity: i.qty });
+    } catch (e) {
+      throw Object.assign(e, { packageId: i.id });
+    }
+  }
+  // never send a player to pay for something else than the page showed
+  const got = added && added.data && Array.isArray(added.data.packages) ? added.data.packages : [];
+  if (got.length !== items.length || !items.every((i) => got.some((p) => p.id === i.id && p.in_basket && p.in_basket.quantity === i.qty))) {
+    throw new Error("Tebex's basket doesn't match yours, so we stopped. Try again.");
+  }
   const url = safeCheckoutUrl(added && added.data && added.data.links && added.data.links.checkout);
   if (!url) throw new Error('Tebex sent an unexpected checkout link, so we stopped.');
   return url;

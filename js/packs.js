@@ -1,9 +1,10 @@
 // The one-off packs on packs.html. A pack shows only while Tebex lists it (config.js PACKAGES), or for the owner with
 // ?preview=packs (buying switched off).
-import { el } from './dom.js?v=febacfaafb';
-import { isValidName } from './validate.js?v=febacfaafb';
-import { money, livePackages, goToCheckout } from './shared.js?v=febacfaafb';
-import { timeLeft } from './limited.js?v=febacfaafb';
+import { el } from './dom.js?v=579b7a470b';
+import { isValidName } from './validate.js?v=579b7a470b';
+import { money, livePackages, goToCheckout } from './shared.js?v=579b7a470b';
+import { addButton } from './basket-ui.js?v=579b7a470b';
+import { timeLeft } from './limited.js?v=579b7a470b';
 
 export const PACKS = Object.freeze({
   winter: {
@@ -45,7 +46,7 @@ function card(p, nameBox, err) {
       p.limited ? el('p', { class: 'left' }, timeLeft()) : '',
       el('p', {}, p.lead),
       el('ul', {}, p.items.map((t) => el('li', {}, t))),
-      buy));
+      buy, p.live ? addButton(p.live, () => nameBox.value) : ''));
 }
 
 /** Runs on every page for the menu link, and fills packs.html. */

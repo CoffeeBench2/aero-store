@@ -284,6 +284,8 @@ dialog.policy li { margin: 6px 0; }
 .doom-buy label { display: grid; gap: 4px; font-weight: 600; flex: 1 1 220px; }
 .doom button { background: #5aff3c; border-color: #0a0d08; box-shadow: 0 3px 0 #0a0d08; }
 .doom button:hover:not(:disabled) { background: #8bff6e; }
+.doom button.plain { background: #1c2616; color: #d9f5c8; border-color: #5aff3c; }
+.doom button.plain:hover:not(:disabled) { background: #2c4a1c; }
 .doom .error { color: #ff8a7a; }
 
 /* DOOM as a tab: third tile on the home page + its own page */
@@ -348,6 +350,28 @@ dialog.policy li { margin: 6px 0; }
 button.pay { font-size: 1.05rem; padding: 11px 20px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
+/* basket (js/basket-ui.js) */
+.pay-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.top .basket-top { flex: none; }
+.count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px; background: var(--wood-dark); color: var(--cream); font-size: .85rem; }
+.basket-pill { position: fixed; right: 18px; bottom: 18px; z-index: 30; }
+.basket-pill .count { margin-right: 8px; }
+.basket-pill.away { visibility: hidden; }
+dialog.basket h2:focus { outline: none; }
+dialog.policy .basket-lines { list-style: none; padding: 0; }
+dialog.policy .basket-lines li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--sand); }
+.basket-lines .what { flex: 1 1 150px; display: grid; }
+.basket-lines .small { margin: 0; }
+.basket-lines .sum { min-width: 4.5em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qty { display: flex; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.total { font-size: 1.1rem; margin-bottom: .4em; }
+.total strong { font: 700 1.4rem var(--head); color: var(--wood); }
+.total small { color: var(--muted); }
+.basket-who label { font-weight: 600; }
+.basket-who .note { margin: 6px 0 0; }
+.basket-who input[readonly] { background: var(--sand); }
+.basket .policy-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+
 /* ---------- phones ---------- */
 @media (max-width: 700px) {
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
@@ -409,4 +433,14 @@ button.pay { font-size: 1.05rem; padding: 11px 20px; }
   dialog.policy { padding: 18px 18px 0; max-height: calc(100dvh - 32px); }
   .policy-actions { position: sticky; bottom: 0; margin: 0 -18px; padding: 12px 18px 16px; background: var(--cream); border-top: 2px solid var(--wood); }
   .policy-actions button { width: 100%; }
+  .top .basket-top { margin-left: auto; min-height: 40px; padding: 6px 12px; }
+  .basket-pill { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body:has(input[type="text"]:focus) .basket-pill { display: none; }
+  .basket .policy-actions { flex-direction: column-reverse; }
+  /* name and price on top, how many and "Take out" below */
+  dialog.policy .basket-lines li { display: grid; grid-template-columns: 1fr auto; }
+  .basket-lines .sum { grid-area: 1 / 2; align-self: start; }
+  .basket-lines .qty { grid-area: 2 / 1; }
+  .basket-lines li > .small { grid-area: 2 / 2; }
+  .pay-row button { width: 100%; }
 }

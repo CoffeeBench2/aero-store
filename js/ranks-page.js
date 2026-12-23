@@ -1,9 +1,10 @@
-import { isValidName } from './validate.js?v=febacfaafb';
-import { decide, RANK_ORDER } from './switch.js?v=febacfaafb';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=febacfaafb';
-import { el } from './dom.js?v=febacfaafb';
-import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=febacfaafb';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=febacfaafb';
+import { isValidName } from './validate.js?v=579b7a470b';
+import { decide, RANK_ORDER } from './switch.js?v=579b7a470b';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=579b7a470b';
+import { el } from './dom.js?v=579b7a470b';
+import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=579b7a470b';
+import { addButton } from './basket-ui.js?v=579b7a470b';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=579b7a470b';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
@@ -96,13 +97,14 @@ function renderSteps(stepTwo, stepThree) {
   const body = [el('p', {}, explain(d.state, pack.rank))];
   if (d.state !== 'same') {
     const buy = el('button', { type: 'button', class: 'pay' }, `Pay ${money(pack)} on Tebex`);
+    const add = addButton(pack, () => state.name);
     const err = el('p', { class: 'error', role: 'alert' });
     if (d.needsCancel) {
       const old = state.current === 'UNKNOWN_HAS_RANK' ? 'your current rank' : `your ${RANK_NAMES[state.current]} subscription`;
       const both = state.pass ? `If it still renews, you pay for it every month on top of this.` : 'If you leave it running, you pay for both ranks every month.';
       const tick = el('input', { type: 'checkbox', id: 'cancel-tick' });
-      buy.disabled = true;
-      tick.addEventListener('change', () => { buy.disabled = !tick.checked; });
+      buy.disabled = add.disabled = true;
+      tick.addEventListener('change', () => { buy.disabled = add.disabled = !tick.checked; });
       body.push(el('div', { class: 'cancel' },
         el('h4', {}, 'Cancel your old rank'),
         el('p', {}, `Tebex doesn't cancel ${old} for you. ${both}`),
@@ -110,7 +112,7 @@ function renderSteps(stepTwo, stepThree) {
         el('label', { for: 'cancel-tick' }, tick, el('span', {}, "My old rank doesn't renew any more, or I'll cancel it before it does."))));
     }
     buy.addEventListener('click', () => goToCheckout(buy, err, state.name.trim(), pack.id));
-    body.push(buy, err);
+    body.push(el('div', { class: 'pay-row' }, buy, add), err);
   }
   stepThree.append(step(once.length ? 4 : 3, d.state === 'same' ? 'Nothing to pay' : 'Pay', ...body));
 }
