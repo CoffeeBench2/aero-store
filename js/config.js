@@ -5,8 +5,8 @@ export const SITE_URL = 'https://coffeebench2.github.io/aero-store/';
 export const BILL_SVG = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.svg';
 export const SUPPORTERS_URL = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/supporters.json';
 export const BILL_JSON = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.json';
-// Owner 2026-12-22: if a month's total reaches this, the server gets upgraded. The bill's own target comes with BILL_JSON.
-export const UPGRADE_USD = 150;
+// Owner 2026-12-22 (200 since 12-23): if a month's total reaches this, the server gets upgraded. The bill's own target comes with BILL_JSON.
+export const UPGRADE_USD = 200;
 // Flip to true at the restart that puts auth 1.15.64 live AND raises Admiral/Emperor to $19.98 / $32.98 on Tebex.
 // Until then the site must not advertise the animated titles or the forever Beans titles (early subscribers keep
 // their price for good).

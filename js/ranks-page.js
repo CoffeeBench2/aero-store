@@ -1,10 +1,10 @@
-import { isValidName } from './validate.js?v=579b7a470b';
-import { decide, RANK_ORDER } from './switch.js?v=579b7a470b';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=579b7a470b';
-import { el } from './dom.js?v=579b7a470b';
-import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=579b7a470b';
-import { addButton } from './basket-ui.js?v=579b7a470b';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=579b7a470b';
+import { isValidName } from './validate.js?v=f615780d2f';
+import { decide, RANK_ORDER } from './switch.js?v=f615780d2f';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=f615780d2f';
+import { el } from './dom.js?v=f615780d2f';
+import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=f615780d2f';
+import { addButton } from './basket-ui.js?v=f615780d2f';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=f615780d2f';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;

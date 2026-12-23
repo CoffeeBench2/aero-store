@@ -1,10 +1,10 @@
 // The basket window, its buttons, and "Add to basket". The basket lives in this browser until the player pays on Tebex.
-import { el } from './dom.js?v=579b7a470b';
-import { isValidName } from './validate.js?v=579b7a470b';
-import { SITE_URL } from './config.js?v=579b7a470b';
-import { startCheckout } from './tebex.js?v=579b7a470b';
-import { money, livePackages, STORE_DOWN } from './shared.js?v=579b7a470b';
-import { EMPTY, parseBasket, withAdded, withQty, priced, rankIn, maxOf } from './basket.js?v=579b7a470b';
+import { el } from './dom.js?v=f615780d2f';
+import { isValidName } from './validate.js?v=f615780d2f';
+import { SITE_URL } from './config.js?v=f615780d2f';
+import { startCheckout } from './tebex.js?v=f615780d2f';
+import { money, livePackages, STORE_DOWN } from './shared.js?v=f615780d2f';
+import { EMPTY, parseBasket, withAdded, withQty, priced, rankIn, maxOf } from './basket.js?v=f615780d2f';
 
 const KEY = 'aero-store-basket';
 const PAID = 'paid';                 // Tebex sends the player back to ./?paid=1 after a basket payment
