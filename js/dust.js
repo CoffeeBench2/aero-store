@@ -27,7 +27,8 @@ function build() {
     const r = 0.5 + i * 0.5;
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const d = Math.hypot(x + 0.5 - 4, y + 0.5 - 4);
-      if (d <= r) { m.fillStyle = d > r - 1 && i > 1 ? '#c8c8c8' : '#fff'; m.fillRect(i * S + x, y, 1, 1); }
+      // ragged like the game's own sprites: whole discs look like bubbles once there are hundreds of them
+      if (d <= r && (i < 2 || (x * 7 + y * 13 + x * y * 5 + i * 3) % 9 > 3)) { m.fillStyle = d > r - 1 && i > 1 ? '#c8c8c8' : '#fff'; m.fillRect(i * S + x, y, 1, 1); }
     }
   }
   m.fillStyle = '#fff';

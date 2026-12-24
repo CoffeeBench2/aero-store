@@ -4,10 +4,12 @@
 //   auth  store/Titles.frame(stops, length, now): 3 s cycle, per-letter phase offset 0.6, ping-pong across the stops
 //   Core  cosmetics/ParticleFx "aura:doom": rune ring of 6 dust points (0.75 out, turning at 0.06 rad/tick),
 //         rising green flame (35%), two motes orbiting at hand height every 2nd tick, the odd happy-villager spark
+//   auth  cosmetics/fx/FxPatterns "aura:doom" and "trail:doom" (1.15.88): what the server draws on top, for everyone
+//         shortcut: the sorcery swirls and lost souls are left out, they need sprites the sheet does not have
 //   vanilla DustParticle / Particle maths for how each dust moves, grows in, shrinks and dies (20 ticks a second)
 import { chain, rotate, scale, translate } from './mcmodel.js?v=0';
 import { loadPlayer } from './player.js?v=0';
-import { STAR, rgb, reserve, dustShade, blit } from './dust.js?v=2cc8cfd93a';
+import { STAR, rgb, reserve, dustShade, blit } from './dust.js?v=626f256364';
 
 export const DOOM_STOPS = [0x0b6e0b, 0x39ff14, 0xa8ff60];
 const CYCLE_MS = 3000;
@@ -47,15 +49,11 @@ function paint(el, text, now) {
 // ---- vanilla particles, in 3D ----
 const rand = Math.random;
 const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
-const SHADES = 8, FADE = 10;
-const GREEN = 0x39ff14, DARK = 0x0b6e0b, LIME = 0xa8ff60, BLACK = 0x050805;
+const SHADES = 8;
+const GREEN = 0x39ff14, DARK = 0x0b6e0b, LIME = 0xa8ff60, BLACK = 0x050805, GLOW = 0.85;
 const dustRows = new Map([GREEN, DARK, LIME, BLACK].map((c) => [c, reserve(SHADES, () => dustShade(rgb(c)))]));
-const glintRow = reserve(1, () => [95, 255, 95]);
-// green -> black in FADE steps, a few shades of each
-const fadeRow = (() => {
-  const from = Array.from({ length: SHADES }, () => dustShade(rgb(GREEN))), to = rgb(BLACK);
-  return reserve(SHADES * FADE, (n) => from[Math.floor(n / FADE)].map((c, i) => c + (to[i] - c) * ((n % FADE) / (FADE - 1))));
-})();
+const glintRow = reserve(1, () => [95, 255, 95]), scrapeRow = reserve(1, () => [92, 190, 160]);
+const smokeRow = reserve(4, (i) => [22 + i * 12, 22 + i * 12, 22 + i * 12]);
 class Dust {
   constructor(x, y, z, xa, ya, za, colour, scale) {
     this.x = this.xo = x; this.y = this.yo = y; this.z = this.zo = z;
@@ -78,14 +76,6 @@ class Dust {
   frame() { return 7 - Math.min(7, Math.floor((this.age * 7) / this.life)); }   // dust: generic_7 -> generic_0
   row() { return this.base; }
 }
-// vanilla dust_color_transition: the colour slides from one to the other over the particle's life
-class FadeDust extends Dust {
-  constructor(x, y, z, scale) {
-    super(x, y, z, 0, 0, 0, GREEN, scale);
-    this.base = fadeRow + Math.floor(rand() * SHADES) * FADE;
-  }
-  row(pt) { return this.base + Math.round(Math.min(1, (this.age + pt) / this.life) * (FADE - 1)); }
-}
 class Spark extends Dust {          // happy_villager (SuspendedTownParticle): a green glint that hangs in the air
   constructor(x, y, z) {
     super(x, y, z, 0, 0, 0, GREEN, 1);
@@ -96,6 +86,48 @@ class Spark extends Dust {          // happy_villager (SuspendedTownParticle): a
   }
   size() { return this.quad; }
   frame() { return STAR; }
+}
+
+class Smoke extends Dust {          // large_smoke: dark, rises on its own
+  constructor(x, y, z) {
+    super(x, y, z, 0, 0, 0, BLACK, 2);
+    this.xd = this.zd = 0; this.yd = 0.02;
+    this.base = smokeRow + Math.floor(rand() * 4);
+  }
+  tick() { this.yd += 0.004; return super.tick(); }
+}
+
+// One server packet: n particles, scattered (gaussian) around a point.
+const burst = (parts, n, make, x, y, z, dx, dy, dz) => {
+  for (let i = 0; i < n; i++) parts.push(make(x + gauss() * dx, y + gauss() * dy, z + gauss() * dz));
+};
+const glow = (x, y, z) => new Dust(x, y, z, 0, 0, 0, GREEN, GLOW);
+const smoke = (x, y, z) => new Smoke(x, y, z);
+const spark = (x, y, z) => new Spark(x, y, z);
+const scrape = (x, y, z) => { const p = new Spark(x, y, z); p.base = scrapeRow; return p; };
+
+// ---- server FxPatterns "aura:doom", every 4 ticks: rune circle, two flames walking round it, sparks, smoke ----
+function serverAura(t, parts) {
+  if (t % 4) return;
+  const n = t / 4, ns = n % 2 === 0;
+  for (const k of [-1, 1]) {
+    burst(parts, 24, glow, ns ? 0 : 1.5 * k, 0.05, ns ? 1.5 * k : 0, ns ? 0.42 : 0, 0, ns ? 0 : 0.42);
+    const a = (Math.PI / 4) * (n % 8) * 3 + (k > 0 ? Math.PI : 0);
+    burst(parts, 40, glow, Math.cos(a) * 1.4, 0.55, Math.sin(a) * 1.4, 0.07, 0.4, 0.07);
+  }
+  if (n % 4 === 0) burst(parts, 8, spark, 0, 0.7, 0, 0.8, 0.4, 0.8);
+  else if (n % 4 === 2) burst(parts, 10, scrape, 0, 0.7, 0, 0.7, 0.45, 0.7);
+  else if (n % 4 === 1) burst(parts, 4, smoke, 0, 0.05, 0, 0.8, 0, 0.8);
+}
+
+// ---- server FxPatterns "trail:doom", every 2 ticks, 0.35 behind him: a flame under each foot, glow, sparks, smoke ----
+function serverTrail(t, parts) {
+  if (t % 2) return;
+  const step = t / 2, foot = step % 2 ? 1 : -1, back = -0.35;
+  burst(parts, 30, glow, 0.4 * foot, 0.4, back, 0.07, 0.32, 0.07);
+  burst(parts, 14, glow, 0, 0.04, back, 0.4, 0, 0.4);
+  burst(parts, 5, scrape, 0, 0.35, back, 0.4, 0.3, 0.4);
+  if (step % 2 === 0) burst(parts, 2, smoke, 0, 0.15, back, 0.15, 0.05, 0.15);
 }
 
 // ---- Core ParticleFx "aura:doom", one game tick (density 1, third person) ----
@@ -156,20 +188,18 @@ export async function startDoomPreview(root) {
   // One game tick at player position z (he walks towards +z). Dust is left where it was made, like in the world.
   const tick = () => {
     const z = ++t * WALK, made = [];
-    auraTick(t, made);
+    auraTick(t, made); serverAura(t, made); serverTrail(t, made);
     for (const p of made) { p.z += z; p.zo += z; }
-    // trail:doom, as the server sends it: every 3 ticks 3 specks scattered round where his feet are now
-    if (t % 3 === 0) for (let i = 0; i < 3; i++) made.push(new FadeDust(gauss() * 0.2, 0.1 + gauss() * 0.1, z + gauss() * 0.2, 1.0));
     parts = parts.concat(made).filter((p) => p.tick());
   };
 
   const draw = (now) => {
     const pt = acc / TICK_MS, walked = (t - 1 + pt) * WALK;
-    const unit = H / 43;                                          // px per model unit: he fits under the name plate
+    const unit = H / 52;                                          // px per model unit: he fits under the name plate, the circle on the floor
     // keep the trail in shot: the player stands off centre, away from where it streams
     const m0 = chain(scale(unit, -unit, unit), rotate('x', PITCH), rotate('y', yaw), translate(-8, 0, -8));
     const shift = m0[8] / unit * Math.min(W * 0.2, 130);
-    const m = chain(translate(W / 2 + shift, H - 26, 0), m0);
+    const m = chain(translate(W / 2 + shift, H - 50, 0), m0);
     const at = (x, y, z) => { const ux = 8 + x * 16, uy = y * 16, uz = 8 + z * 16; return [0, 1, 2].map((i) => m[i] * ux + m[4 + i] * uy + m[8 + i] * uz + m[12 + i]); };
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);

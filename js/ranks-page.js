@@ -1,10 +1,10 @@
-import { isValidName } from './validate.js?v=2cc8cfd93a';
-import { decide, RANK_ORDER } from './switch.js?v=2cc8cfd93a';
-import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=2cc8cfd93a';
-import { el } from './dom.js?v=2cc8cfd93a';
-import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=2cc8cfd93a';
-import { addButton } from './basket-ui.js?v=2cc8cfd93a';
-import { TITLES, titleText, subscriberColours } from './titles.js?v=2cc8cfd93a';
+import { isValidName } from './validate.js?v=626f256364';
+import { decide, RANK_ORDER } from './switch.js?v=626f256364';
+import { MANAGE_SUBS_URL, TITLES_LIVE } from './config.js?v=626f256364';
+import { el } from './dom.js?v=626f256364';
+import { RANK_NAMES, money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=626f256364';
+import { addButton } from './basket-ui.js?v=626f256364';
+import { TITLES, titleText, subscriberColours } from './titles.js?v=626f256364';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
