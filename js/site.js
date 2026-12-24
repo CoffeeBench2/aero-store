@@ -1,14 +1,14 @@
 // Runs on every page: the first-visit store policy and the supporters strip.
-import { el } from './dom.js?v=bbc0342cc2';
-import { SUPPORTERS_URL, SNOW } from './config.js?v=bbc0342cc2';
-import { parseSupporters } from './validate.js?v=bbc0342cc2';
-import { startParticles } from './particles.js?v=bbc0342cc2';
-import { startSnow } from './snow.js?v=bbc0342cc2';
-import { showBill } from './bill.js?v=bbc0342cc2';
-import { showDoom, previews } from './doom.js?v=bbc0342cc2';
-import { showPacks } from './packs.js?v=bbc0342cc2';
-import { showBasket } from './basket-ui.js?v=bbc0342cc2';
-import { pauseUnseen } from './unseen.js?v=bbc0342cc2';
+import { el } from './dom.js?v=48529fb625';
+import { SUPPORTERS_URL, SNOW } from './config.js?v=48529fb625';
+import { parseSupporters } from './validate.js?v=48529fb625';
+import { startParticles } from './particles.js?v=48529fb625';
+import { startSnow } from './snow.js?v=48529fb625';
+import { showBill } from './bill.js?v=48529fb625';
+import { showDoom, previews } from './doom.js?v=48529fb625';
+import { showPacks } from './packs.js?v=48529fb625';
+import { showBasket } from './basket-ui.js?v=48529fb625';
+import { pauseUnseen } from './unseen.js?v=48529fb625';
 
 const POLICY_KEY = 'aero-store-policy';
 const POLICY_VERSION = '3';
