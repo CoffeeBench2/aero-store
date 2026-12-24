@@ -1,8 +1,8 @@
-import { isValidName } from './validate.js?v=f615780d2f';
-import { el } from './dom.js?v=f615780d2f';
-import { money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=f615780d2f';
-import { addButton } from './basket-ui.js?v=f615780d2f';
-import { TITLES_LIVE } from './config.js?v=f615780d2f';
+import { isValidName } from './validate.js?v=bbc0342cc2';
+import { el } from './dom.js?v=bbc0342cc2';
+import { money, livePackages, loadPerks, goToCheckout, STORE_DOWN } from './shared.js?v=bbc0342cc2';
+import { addButton } from './basket-ui.js?v=bbc0342cc2';
+import { TITLES_LIVE } from './config.js?v=bbc0342cc2';
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');

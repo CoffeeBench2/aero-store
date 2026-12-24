@@ -1,7 +1,7 @@
 // PUBLIC values only. The Headless token is meant to be public; the Tebex SECRET key never comes here.
 export const HEADLESS = 'https://headless.tebex.io/api';
 export const TOKEN = '153qs-7c542c5b89cf2c829226572babf0a6ff219bf2f9';
-export const SITE_URL = 'https://coffeebench2.github.io/aero-store/';
+export const SITE_URL = 'https://shop.ccasmp.com/';
 export const BILL_SVG = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.svg';
 export const SUPPORTERS_URL = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/supporters.json';
 export const BILL_JSON = 'https://gist.githubusercontent.com/CoffeeBench2/f28a3571c35d9db76e1d2ae96103e9ab/raw/server-bill.json';
