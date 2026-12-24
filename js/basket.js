@@ -1,6 +1,6 @@
 // What is in the basket. No page and no network here, so all of it is tested (test/basket.test.js).
-import { PACKAGES } from './config.js?v=48529fb625';
-import { isValidName } from './validate.js?v=48529fb625';
+import { PACKAGES } from './config.js?v=2cc8cfd93a';
+import { isValidName } from './validate.js?v=2cc8cfd93a';
 
 export const MAX_BEANS = 5;      // of the same bean pack; everything else goes in once
 export const EMPTY = Object.freeze({ name: '', items: Object.freeze([]) });
